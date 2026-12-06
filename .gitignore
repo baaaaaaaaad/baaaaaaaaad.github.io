@@ -1,6 +1,13 @@
+# folder
 .vscode/
+.opencode/
+.vercel/
+.playwright-mcp/
+.old/
+.tmp/
+
 node_modules/
 dist/
-.vercel/
-.old/
-.playwright-mcp/
+
+# file
+*.log
