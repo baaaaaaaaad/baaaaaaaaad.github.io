@@ -1112,7 +1112,7 @@ html:has(body.posts-page) {
 @media (max-width: 768px) {
     .clock {
         /* clamp(最小值, 推荐值, 最大值)： */
-        font-size: clamp(3.25rem, 30vw, 5.5rem);
+        font-size: clamp(3.25rem, 20vw, 5.5rem);
     }
 
     .search-container {
