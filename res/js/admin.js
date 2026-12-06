@@ -70,7 +70,9 @@ function setForm(meta, editingFilename = null) {
 
   if (hintEl) {
     if (editingFilename) {
-      hintEl.textContent = `更新时文件名保持 "${editingFilename}" 不变；修改 slug 会改变文章链接。`;
+      hintEl.textContent = meta.id
+        ? `文件名固定为 "${editingFilename}"；文章 ID 不变，修改 slug 不会使旧链接失效。`
+        : `旧文章暂按 slug 定位；文件名固定为 "${editingFilename}"，修改 slug 会使旧链接失效。`;
       hintEl.style.display = 'block';
     } else {
       hintEl.textContent = '';
@@ -81,8 +83,8 @@ function setForm(meta, editingFilename = null) {
 
 /**
  * 保存（新建或更新）：
- * - 新建：生成基于当前 UTC 日期的文件名
- * - 更新：复用原文件名（oldFilename）
+ * - 新建：生成永久 ID，以当前 UTC 日期 + ID 命名文件
+ * - 更新：复用原文章的 ID 和文件名
  * - 两者都会：写入 .md + 更新 index.json
  */
 async function upsert(isUpdate, oldFilename) {
@@ -95,30 +97,43 @@ async function upsert(isUpdate, oldFilename) {
     return;
   }
 
-  // 读取最新索引，用于 slug 唯一性与保留 created_at
+  // 读取最新索引，用于 ID 查重、旧文章 slug 查重及保留 created_at
   const index = await Gist.getIndex();
   const posts = index.posts || [];
 
-  // slug 唯一性校验：新建时不得与已有文章重名，编辑时排除自身
-  const slugConflict = posts.some(p =>
-    p.filename !== (isUpdate ? oldFilename : null) && p.slug === meta.slug
-  );
-  if (slugConflict) {
-    toast(`slug「${meta.slug}」已存在，请更换后再保存`);
-    return;
-  }
-
-  // 文件名：更新时保持旧文件名，避免外链失效；新建时基于当前日期 + slug
-  const filename = isUpdate && oldFilename ? oldFilename : Util.buildFilename(now, meta.slug);
-  const existing = isUpdate ? posts.find(p => p.filename === filename) : null;
+  // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
+  const existing = isUpdate ? posts.find(p => p.filename === oldFilename) : null;
   if (isUpdate && !existing) {
     toast('该文章已不存在，可能已被删除');
     return;
   }
+  if (isUpdate && !existing.id) {
+    if (!meta.slug) {
+      toast('旧文章 slug 不能为空');
+      return;
+    }
+    const slugConflict = posts.some(p =>
+      !p.id && p.filename !== oldFilename && p.slug === meta.slug
+    );
+    if (slugConflict) {
+      toast(`slug「${meta.slug}」已存在于旧文章，请更换后再保存`);
+      return;
+    }
+  }
+
+  let id = existing?.id;
+  if (!isUpdate) {
+    // 时间戳不是唯一性保证；同时检查 ID 与将创建的文件名。
+    do {
+      id = Util.newPostId();
+    } while (posts.some(p => p.id === id || p.filename === Util.buildFilename(now, id)));
+  }
+  const filename = existing?.filename || Util.buildFilename(now, id);
   const createdAt = existing?.created_at || now;
 
   // 索引只存元数据，正文 body 仅写入 .md 文件
   const metaForIndex = {
+    ...(id ? { id } : {}),
     title: meta.title,
     summary: meta.summary,
     tags: meta.tags,
@@ -127,7 +142,7 @@ async function upsert(isUpdate, oldFilename) {
   };
 
   // 组装 Front Matter + 正文
-  const markdown = Util.buildFrontMatter({ ...meta, created_at: createdAt, updated_at: now });
+  const markdown = Util.buildFrontMatter({ ...meta, ...(id ? { id } : {}), created_at: createdAt, updated_at: now });
 
   // 复用刚取的最新索引，避免 upsertPost 再读一次
   await Gist.upsertPost({

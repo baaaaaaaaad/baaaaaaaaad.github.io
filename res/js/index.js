@@ -1,7 +1,7 @@
 // 首页逻辑：文章列表、时钟、搜索与页面切换。
 // 详情页与管理页分别由 post.js、admin.js 加载，三者共享 config.js 与 gist.js。
 import { CONFIG } from './config.js';
-import { Gist } from './gist.js';
+import { Gist, Util } from './gist.js';
 import { startRefreshFeedback, finishRefreshFeedback, updateRefreshTime } from './refresh-feedback.js';
 
 // 完整背景图加载完成后淡入，避免先看到像素占位/渐变
@@ -163,7 +163,7 @@ function createPostCard(post, index) {
 
   const link = document.createElement('a');
   link.className = 'post-card-title';
-  link.href = `post.html?slug=${encodeURIComponent(post.slug)}`;
+  link.href = Util.postUrl(post);
   link.textContent = post.title || '';
   head.append(link);
 

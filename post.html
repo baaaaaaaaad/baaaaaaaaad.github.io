@@ -21,6 +21,11 @@
 <main>
   <h1 id="post-title"></h1>
   <article id="content" aria-busy="true">⏳ 加载中…</article>
+  <section id="comments" aria-labelledby="comments-title" hidden>
+    <h2 id="comments-title">评论</h2>
+    <div id="giscus-container"></div>
+    <p id="comments-error" role="status" hidden>评论暂时无法加载，文章仍可正常阅读。</p>
+  </section>
   <nav id="navigation" class="meta" aria-label="文章导航" hidden>
     <a id="prev-post" hidden>上一篇</a>
     <a id="next-post" hidden>下一篇</a>

@@ -293,19 +293,35 @@ export const Util = {
       .replace(/-+/g, '-');
   },
 
+  /** 新文章的永久 ID：毫秒时间戳 Base36 + 8 位随机后缀；保存前仍须校验唯一性 */
+  newPostId() {
+    const bytes = new Uint8Array(5);
+    crypto.getRandomValues(bytes);
+    const random = bytes.reduce((n, byte) => n * 256 + byte, 0);
+    return `${Date.now().toString(36)}-${random.toString(36).padStart(8, '0')}`;
+  },
+
   /** 当前时间的 ISO 字符串（用于 created_at/updated_at） */
   nowISO() {
     return new Date().toISOString();
   },
 
-  /** 以 UTC 日期 + slug 生成标准文件名 */
-  buildFilename(dateISO, slug) {
+  /** 生成详情链接：新文章以 ID 定位，旧文章暂按原 slug 定位 */
+  postUrl(post) {
+    if (!post.id) return `post.html?slug=${encodeURIComponent(post.slug || '')}`;
+    const params = new URLSearchParams({ id: post.id });
+    if (post.slug) params.set('slug', post.slug);
+    return `post.html?${params}`;
+  },
+
+  /** 以 UTC 日期 + 永久 ID 生成新文件名（旧文章保留原文件名） */
+  buildFilename(dateISO, id) {
     const d = new Date(dateISO);
     const pad = n => n.toString().padStart(2, '0');
     const yyyy = d.getUTCFullYear();
     const mm = pad(d.getUTCMonth() + 1);
     const dd = pad(d.getUTCDate());
-    return `${yyyy}-${mm}-${dd}--${slug}.md`;
+    return `${yyyy}-${mm}-${dd}--${id}.md`;
   },
 
   /**
@@ -317,6 +333,7 @@ export const Util = {
     const yaml = [
       '---',
       `title: ${meta.title}`,
+      ...(meta.id ? [`id: ${meta.id}`] : []),
       `slug: ${meta.slug}`,
       `tags: [${(meta.tags || []).join(', ')}]`,
       `summary: ${meta.summary || ''}`,

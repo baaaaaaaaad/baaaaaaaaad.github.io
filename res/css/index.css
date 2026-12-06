@@ -1313,6 +1313,20 @@ body.post-page article img {
     height: auto;
 }
 
+body.post-page #comments {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+body.post-page #giscus-container {
+    min-height: 120px;
+}
+
+body.post-page #comments-error {
+    color: var(--secondary-text);
+}
+
 body.post-page #navigation {
     display: flex;
     justify-content: space-between;
