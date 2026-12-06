@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'static-v50';
+const STATIC_CACHE = 'static-v51';
 const DYNAMIC_CACHE = 'dynamic-v3';
 const DYNAMIC_MAX_ENTRIES = 200;
 
@@ -56,6 +56,11 @@ self.addEventListener('activate', (event) => {
     )
   );
   self.clients.claim();
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'GET_SW_VERSION' || !event.ports[0]) return;
+  event.ports[0].postMessage({ type: 'SW_VERSION', staticCache: STATIC_CACHE });
 });
 
 self.addEventListener('fetch', (event) => {
