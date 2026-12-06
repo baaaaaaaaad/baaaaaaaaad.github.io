@@ -9,7 +9,7 @@ Gist Blog（无后台）— GitHub Pages + Gist + GitHub API
 纯静态、无后台的 Gist 博客，部署在 GitHub Pages（用户站点 `baaaaaaaaad.github.io`）。
 
 - 托管：GitHub Pages，`main` 分支根目录直接发布，无构建步骤。
-- 存储：GitHub Gist，`index.json` 保存文章元数据，每篇文章一个 `YYYY-MM-DD--slug.md`。
+- 存储：GitHub Gist，`index.json` 保存文章元数据；新文章一个 `YYYY-MM-DD--id.md`，未迁移旧文章保留 `YYYY-MM-DD--slug.md`。
 - 读写：浏览器直接调用 GitHub API；读取匿名，写入需要 PAT（仅 `gist` 权限）。
 - 技术栈：原生 HTML / CSS / JavaScript ES Modules（无框架、无包管理、无打包器、无测试）。
 
@@ -52,7 +52,7 @@ npx --yes serve .
 ## 页面
 
 - `index.html`：首页时钟、日期、今日进度，以及同页搜索、文章列表和管理面板。
-- `post.html?slug=...`：文章详情页（Markdown 渲染、阅读排版、主题切换、上一篇/下一篇）。
+- `post.html?id=...&slug=...`：新文章详情页（按永久 ID 定位）；旧文章暂用 `post.html?slug=...`。
 
 ## 文档索引
 

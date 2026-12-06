@@ -11,9 +11,9 @@
 - 评论与 Gist 文章数据解耦，适合当前 GitHub Pages + Gist 架构；
 - 建议单独创建公开的评论仓库，开启 Discussions 并安装 Giscus GitHub App，避免与博客代码仓库的议题混杂。
 
-详情页接入时，在 `post.html` 文章正文下方预留评论容器，由 `res/js/post.js` 在文章加载成功后动态初始化 Giscus。由于所有文章详情都使用 `post.html?slug=...`，不能使用 Giscus 的 `pathname` 映射，否则不同文章可能共用评论串；应使用 `specific` 映射，并以文章原始 `filename` 作为 `data-term`。更新文章时文件名保持不变，因此该标识比可修改的 `slug` 更稳定。
+详情页在 `post.html` 正文下方加载 Giscus。新文章以永久 `id` 定位（URL 为 `post.html?id=...&slug=...`），使用 `specific` 映射、`data-term="post:<id>"`；接入代码将 `data-strict` 设为 `1`（配置页生成的脚本可能仍显示 `0`）。slug 仅用于可读描述，不参与评论关联。尚未迁移的旧文章仍通过 `post.html?slug=...` 阅读，暂不加载 Giscus，待旧文章迁移方案确定后再关联评论。
 
-评论组件必须在加载失败时不阻塞正文显示，并给出可访问的错误提示。详情页主题切换可先使用 Giscus 的 `preferred_color_scheme`，后续再评估通过消息同步深色/浅色主题。
+评论脚本加载失败时不阻塞正文显示，并给出可访问的错误提示；若脚本加载成功但 GitHub 或 Giscus iframe 内部出错，站点无法可靠检测这种跨域内部故障。详情页主题切换暂使用 Giscus 的 `preferred_color_scheme`（跟随系统偏好，可能与站点手动切换的主题不同），后续再通过消息同步深色/浅色主题。
 
 ## 备选方案
 
@@ -31,4 +31,54 @@ Gitalk 需要额外处理 GitHub OAuth 配置，不作为本项目的首选。�
 - 不要把评论写入 `index.json` 或 Markdown，也不要把站长 PAT 暴露给访客。当前 `localStorage.gh_pat` 仅用于站长管理操作。
 - Giscus 的仓库、分类及 ID 配置属于公开前端配置，不包含密钥；评论内容遵循 GitHub Discussions 的公开可见性和社区规则。
 - 评论服务依赖 GitHub/Giscus 网络；离线或服务异常时，文章正文和上下篇导航仍应正常工作。
-- 接入前应在受控页面验证详情页按 `filename` 正确分串、主题切换、登录失败和评论加载失败提示；不要把 Mock 数据正常当作真实评论服务验证。
+- 在受控页面验证不同 `id` 正确分串、标题/slug 编辑后关联不变、主题切换、登录和评论加载失败提示；Mock 文章不能代替真实评论服务验收。
+
+
+## 操作步骤
+
+接入步骤:
+1. 创建一个公开 GitHub 仓库, 作为评论存储仓库
+2. 在仓库 Settings 中启用 Discussions
+3. 安装 Giscus GitHub App
+    打开 Giscus 官方 GitHub App
+    https://github.com/apps/giscus/installations/new/permissions?target_id=126932282
+    选择需要授权的仓库
+    这里通常会看到两个选项：
+    All repositories：授权全部仓库。
+    Only select repositories：只授权指定仓库。
+    建议选择 Only select repositories。
+4. 访问 Giscus 配置页面生成代码
+    https://giscus.app/
+5. 在 `post.js` 正文成功渲染后按当前文章 ID 动态插入 Script；不能把示例的 `post:<id>` 原样复制到静态页面。
+Giscus 配置生成器
+
+
+| 配置项 | 建议 |
+| --- | --- |
+| Language | Chinese |
+| Repository | baaaaaaaaad/giscus |
+| Page ↔ Discussions Mapping | Specific term（文章 `post:<id>`） |
+| Discussion Category | General |
+| Enable reactions | 开启 |
+| Theme | preferred_color_scheme |
+
+以下代码只用于说明配置项；运行时由 `post.js` 将 `<id>` 换成真实 ID 并动态创建脚本，不要原样放进 `post.html`。评论仓库需要公开且已安装 Giscus App。
+
+```
+<script src="https://giscus.app/client.js"
+        data-repo="baaaaaaaaad/giscus"
+        data-repo-id="R_kgDOWI51uw"
+        data-category="General"
+        data-category-id="DIC_kwDOWI51u84DMzaJ"
+        data-mapping="specific"
+        data-term="post:<id>"
+        data-strict="1"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="preferred_color_scheme"
+        data-lang="zh-CN"
+        crossorigin="anonymous"
+        async>
+</script>
+```
