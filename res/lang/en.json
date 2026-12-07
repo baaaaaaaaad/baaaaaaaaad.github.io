@@ -122,7 +122,8 @@
   },
   "time": {
     "clockAria": "Current time {hours}:{minutes}:{seconds}",
-    "dayProgress": "{percent}% of today"
+    "dayProgress": "{elapsed} / {total} = {percent}%",
+    "dayProgressValue": "{elapsed} of {total} seconds elapsed today, {percent} percent"
   },
   "language": {
     "targetZh": "中",

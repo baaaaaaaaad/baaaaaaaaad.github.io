@@ -122,7 +122,8 @@
   },
   "time": {
     "clockAria": "当前时间 {hours}时{minutes}分{seconds}秒",
-    "dayProgress": "今日 {percent}%"
+    "dayProgress": "{elapsed} / {total} = {percent}%",
+    "dayProgressValue": "今日已过 {elapsed} 秒，共 {total} 秒，进度 {percent}%"
   },
   "language": {
     "targetZh": "中",

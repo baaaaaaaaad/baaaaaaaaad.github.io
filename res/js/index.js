@@ -681,15 +681,20 @@ function updateDate(date) {
 /** 更新「今日进度」文案与进度条 */
 function updateDayProgress(date) {
   const elapsed = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
-  const percent = Math.min(100, (elapsed / 86400) * 100);
+  const total = 86400;
+  const percent = Math.min(100, (elapsed / total) * 100);
+  const percentValue = percent.toFixed(2);
 
   const bar = document.getElementById('day-progress');
   const fill = document.getElementById('day-progress-fill');
   const text = document.getElementById('day-progress-text');
 
   if (fill) fill.style.width = `${percent.toFixed(2)}%`;
-  if (text) text.textContent = t('time.dayProgress', { percent: Math.floor(percent) });
-  if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percent)));
+  if (text) text.textContent = t('time.dayProgress', { elapsed, total, percent: percentValue });
+  if (bar) {
+    bar.setAttribute('aria-valuenow', String(percentValue));
+    bar.setAttribute('aria-valuetext', t('time.dayProgressValue', { elapsed, total, percent: percentValue }));
+  }
 }
 
 /** 语言切换后立即刷新依赖当前 locale 的时间与进度文案 */
