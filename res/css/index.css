@@ -528,7 +528,7 @@ html.theme-transitioning body * {
 }
 
 ::view-transition-new(root) {
-    animation: themeReveal 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: themeReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes themeReveal {
@@ -537,7 +537,7 @@ html.theme-transitioning body * {
     }
 
     to {
-        clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%));
+        clip-path: circle(var(--theme-radius, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
     }
 }
 

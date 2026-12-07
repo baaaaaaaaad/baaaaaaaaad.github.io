@@ -23,6 +23,11 @@ export function setTheme(theme, persist = true, origin = null) {
 
   document.documentElement.style.setProperty('--theme-x', `${origin.x}px`);
   document.documentElement.style.setProperty('--theme-y', `${origin.y}px`);
+  // 按圆心到视口最远角的距离作为扩散半径，避免固定 vmax 在大小屏节奏不一致
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const radius = Math.hypot(Math.max(origin.x, vw - origin.x), Math.max(origin.y, vh - origin.y));
+  document.documentElement.style.setProperty('--theme-radius', `${radius}px`);
   document.documentElement.classList.add('theme-transitioning');
 
   try {
