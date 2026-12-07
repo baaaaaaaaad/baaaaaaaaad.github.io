@@ -3,13 +3,14 @@
 // 2) 读取对应 Markdown 文件（通过 Gist raw_url）
 // 3) 移除 Front Matter，提取正文
 // 4) 使用 marked + DOMPurify 渲染安全的 HTML
-import { CONFIG } from './config.js';
 import { Gist, Util } from './gist.js';
 import { setupThemeToggle } from './theme.js';
 import { renderNav } from './nav.js';
+import { initI18n, t, getLocale, getGiscusLang } from './i18n.js';
 
 const GISCUS_ORIGIN = 'https://giscus.app';
 
+await initI18n();
 renderNav('post');
 
 /** 返回上一页：站内来源使用浏览器历史，否则回首页 */
@@ -82,13 +83,16 @@ function setupGiscusThemeSync() {
 function formatDate(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`;
+  return new Intl.DateTimeFormat(getLocale(), {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  }).format(d);
 }
 
 /** 统一的错误/空状态展示 */
 function showError(title, message) {
-  document.title = `${title} - ${CONFIG.SITE_TITLE}`;
+  document.title = `${title} - ${t('meta.siteTitle')}`;
   const titleEl = document.querySelector('#post-title');
   if (titleEl) titleEl.textContent = title;
 
@@ -131,7 +135,7 @@ function initGiscus(id) {
       emitMetadata: '0',
       inputPosition: 'bottom',
       theme: getThemeName(),
-      lang: 'zh-CN'
+      lang: getGiscusLang()
     });
 
     const showFailure = () => { if (error) error.hidden = false; };
@@ -158,12 +162,12 @@ async function main() {
   const id = getQuery('id');
   const slug = getQuery('slug');
   if (!id && !slug) {
-    showError('缺少参数', '请在链接中提供文章 ID。');
+    showError(t('post.missingParamTitle'), t('post.missingParamBody'));
     return;
   }
 
   if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
-    showError('无法加载文章', 'Markdown 渲染资源加载失败，请检查网络后刷新。');
+    showError(t('post.loadErrorTitle'), t('post.loadErrorBody'));
     return;
   }
 
@@ -172,7 +176,7 @@ async function main() {
   const allPosts = idx.posts || [];
   const post = id ? allPosts.find(p => p.id === id) : allPosts.find(p => !p.id && p.slug === slug);
   if (!post) {
-    showError('未找到文章', '这篇文章可能已被删除或尚未发布。');
+    showError(t('post.notFoundTitle'), t('post.notFoundBody'));
     return;
   }
 
@@ -181,8 +185,8 @@ async function main() {
     history.replaceState(null, '', Util.postUrl(post));
   }
 
-  const title = post.title || '📝 未命名文章';
-  document.title = `${title} - ${CONFIG.SITE_TITLE}`;
+  const title = post.title || t('post.unnamed');
+  document.title = `${title} - ${t('meta.siteTitle')}`;
   const titleEl = document.querySelector('#post-title');
   if (titleEl) titleEl.textContent = title;
 
@@ -204,7 +208,7 @@ async function main() {
   }
 
   const descEl = document.querySelector('meta[name="description"]');
-  if (descEl) descEl.setAttribute('content', post.summary || CONFIG.SITE_DESC || '');
+  if (descEl) descEl.setAttribute('content', post.summary || t('meta.siteDescription'));
 
   const md = await Gist.getPostFile(post.filename, gist);
   const body = normalizeLeadingTitle(stripFrontMatter(md), title);
@@ -241,9 +245,14 @@ async function main() {
   if (navEl) navEl.hidden = !(prevPost || nextPost);
 }
 
-document.addEventListener('DOMContentLoaded', () => setupThemeToggle());
+// 顶层 await 可能让 DOMContentLoaded 已经触发，这里同时兜底
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => setupThemeToggle(), { once: true });
+} else {
+  setupThemeToggle();
+}
 
 main().catch(err => {
   console.error(err);
-  showError('加载失败', '文章加载失败，请稍后重试。');
+  showError(t('post.failTitle'), t('post.failBody'));
 });

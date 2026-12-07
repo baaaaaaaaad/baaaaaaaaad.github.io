@@ -22,6 +22,12 @@
 - 首页雨景视频的加载、播放和渐变兜底见「首页雨景背景与排查」；不要恢复已移除的椋鸟背景或按时间段切换背景的旧说明。
 - 主题切换使用 `document.startViewTransition` + `html.theme-transitioning`；不支持或用户偏好减少动画时回退为直接切换。`--theme-x` / `--theme-y` 是圆形扩散的圆心，不要删除。
 - 首页文章面板生成文章卡片，`#post-list.animate-in` 只用于首次加载和翻页；筛选输入时不要加该 class，否则每输入一个字符都会重播动画。
+- UI 文案统一走 `res/js/i18n.js`：静态文案用 `data-i18n*` 属性，动态文案用 `t()`。不要在 JS 里直接写死中文界面文案，也不要在 HTML 里写死后用 JS 覆盖。
+- `initI18n()` 是异步的，必须在渲染界面之前 `await`；语言包是运行时 `fetch` 的 `res/lang/*.json`，`sw.js` 的 `STATIC_ASSETS` 已包含它们，发布新语言包要同步提升 `static-vN`。
+- 顶层 `await` 会让模块在 `DOMContentLoaded` 之后才执行，此时再监听 `DOMContentLoaded` 不会触发；绑定事件前先判断 `document.readyState`。
+- 语言切换靠整页刷新实现，详情页链接必须带 `?lang=`（`Util.postUrl()` 已处理），否则从文章跳回列表会退回浏览器语言。
+- 评论（Giscus）在中英文下共用同一个 `post:<id>` Discussion，切换语言不会切换讨论区；只有 Giscus 自身的界面语言跟随站点语言。
+- 评论（Giscus）的主题切换是异步的：主题按钮点击后先触发 View Transition，再通过 `postMessage` 通知 iframe，评论区亮暗切换会比正文略晚；这是跨域 iframe 的固有延迟，不是缺陷。
 
 - 搜索引擎图标顺序保存在 `localStorage.searchEngineOrder`；搜索框有内容时禁止拖拽，这是有意行为。
 - PAT 存在 `localStorage.gh_pat`，只用于 GitHub API 请求头，不得写入源码、示例、日志或提交记录。管理页初始化时若检测到已存 PAT，会自动把输入框 `disabled` + 灰化、隐藏眼睛按钮、提示 meta 改为「已在本地」；清除后恢复可编辑。

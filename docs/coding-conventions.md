@@ -9,3 +9,13 @@
 - DOM 查询使用 `document.querySelector` 并保持空值判断；页面入口脚本只应操作本页存在的元素。
 - 缩进：CSS 4 空格；JS 2 空格。
 - 注释使用中文，不要为显而易见的代码新增注释。
+
+## UI 文案国际化
+
+- 只翻译界面文案，文章正文、标题、摘要、标签保持原文，不做机器翻译。
+- 所有用户可见文案放在 `res/lang/zh.json` 与 `res/lang/en.json`，两边的键必须一一对应；新增键时两个文件同时补齐。
+- 静态文案在 HTML 上加 `data-i18n`（文本）、`data-i18n-aria-label`、`data-i18n-title`、`data-i18n-placeholder`、`data-i18n-content`、`data-i18n-alt`；由 `initI18n()` 统一写入，不要手写 `textContent` 覆盖。
+- 动态文案用 `t('section.key', { param })` 取值，`{param}` 会被替换；日期和时间用 `Intl.DateTimeFormat(getLocale(), ...)` 格式化，不要手写「年月日」「时:分」格式。
+- 语言优先级：`?lang=zh|en` 查询参数 > `localStorage.lang` > 默认 `zh`。`initI18n()` 必须在渲染界面之前 `await`，否则首屏会出现中文残留。
+- 顶层 `await` 会推迟模块执行，`DOMContentLoaded` 可能已经触发；绑定事件前要判断 `document.readyState`，不能只监听 `DOMContentLoaded`。
+- 语言切换会整页刷新，详情页链接需带 `?lang=`，由 `Util.postUrl()` 统一拼接。

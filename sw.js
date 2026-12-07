@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'static-v54';
+const STATIC_CACHE = 'static-v55';
 const DYNAMIC_CACHE = 'dynamic-v3';
 const DYNAMIC_MAX_ENTRIES = 200;
 
@@ -15,9 +15,12 @@ const STATIC_ASSETS = [
   'res/js/admin.js',
   'res/js/theme.js',
   'res/js/nav.js',
+  'res/js/i18n.js',
   'res/js/sw-register.js',
   'res/js/vendor/marked.min.js',
   'res/js/vendor/purify.min.js',
+  'res/lang/zh.json',
+  'res/lang/en.json',
   'res/img/rain.jpg',
   'res/img/rain-small.jpg',
   'res/icon/rainbow.png',

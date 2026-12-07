@@ -3,6 +3,9 @@
 import { CONFIG } from './config.js';
 import { Gist, Util } from './gist.js';
 import { startRefreshFeedback, finishRefreshFeedback, updateRefreshTime } from './refresh-feedback.js';
+import { initI18n, t, getLocale } from './i18n.js';
+
+await initI18n();
 
 // 完整背景图加载完成后淡入，避免先看到像素占位/渐变
 function revealBackground() {
@@ -23,7 +26,7 @@ if (rainAudio && rainAudioToggle) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   const updateAudioButton = () => {
     rainAudioToggle.textContent = playing ? '🔇' : '🔊';
-    rainAudioToggle.setAttribute('aria-label', playing ? '静音雨声' : '播放雨声');
+    rainAudioToggle.setAttribute('aria-label', playing ? t('home.muteRain') : t('home.playRain'));
     rainAudioToggle.setAttribute('aria-pressed', String(playing));
   };
   const stopRain = () => {
@@ -138,8 +141,13 @@ const state = {
 function formatDateTime(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '';
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return new Intl.DateTimeFormat(getLocale(), {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(d);
 }
 
 /** 生成卡片底部时间信息：创建时间始终显示，更新时间仅在编辑过后显示 */
@@ -147,8 +155,8 @@ function buildPostTime(post) {
   const created = formatDateTime(post.created_at);
   const updated = formatDateTime(post.updated_at);
   const parts = [];
-  if (updated && updated !== created) parts.push(`更新 ${updated}`);
-  if (created) parts.push(`创建 ${created}`);
+  if (updated && updated !== created) parts.push(t('posts.updated', { time: updated }));
+  if (created) parts.push(t('posts.created', { time: created }));
   return parts.join(' · ');
 }
 
@@ -173,7 +181,7 @@ function createPostCard(post, index) {
   if (post.status !== 'published') {
     const badge = document.createElement('span');
     badge.className = 'draft-badge';
-    badge.textContent = '草稿';
+    badge.textContent = t('posts.draftBadge');
     headActions.append(badge);
   }
 
@@ -183,8 +191,8 @@ function createPostCard(post, index) {
     editBtn.className = 'panel-icon-button';
     editBtn.dataset.act = 'edit';
     editBtn.dataset.file = post.filename || '';
-    editBtn.setAttribute('aria-label', `编辑 ${post.title || ''}`);
-    editBtn.title = '编辑';
+    editBtn.setAttribute('aria-label', t('posts.editAria', { title: post.title || '' }));
+    editBtn.title = t('posts.edit');
     editBtn.textContent = '✏️';
 
     const delBtn = document.createElement('button');
@@ -192,8 +200,8 @@ function createPostCard(post, index) {
     delBtn.className = 'panel-icon-button';
     delBtn.dataset.act = 'del';
     delBtn.dataset.file = post.filename || '';
-    delBtn.setAttribute('aria-label', `删除 ${post.title || ''}`);
-    delBtn.title = '删除';
+    delBtn.setAttribute('aria-label', t('posts.deleteAria', { title: post.title || '' }));
+    delBtn.title = t('posts.delete');
     delBtn.textContent = '🗑️';
 
     headActions.append(editBtn, delBtn);
@@ -272,10 +280,10 @@ async function handlePostAction(e) {
       const { openEditor } = await import('./admin.js');
       await openEditor(post);
     } catch (err) {
-      showListToast(`编辑失败：${err.message || err}`);
+      showListToast(t('posts.editFailed', { message: err.message || err }));
     }
   } else if (btn.dataset.act === 'del') {
-    if (!confirm(`确定删除「${post.title}」？`)) return;
+    if (!confirm(t('posts.confirmDelete', { title: post.title }))) return;
     try {
       await Gist.deletePost({
         filename: post.filename,
@@ -284,10 +292,10 @@ async function handlePostAction(e) {
           return index;
         }
       });
-      showListToast('已删除');
+      showListToast(t('posts.deleted'));
       loadPosts(true);
     } catch (err) {
-      showListToast(`删除失败：${err.message || err}`);
+      showListToast(t('posts.deleteFailed', { message: err.message || err }));
     }
   }
 }
@@ -316,7 +324,7 @@ function renderList(animate = false) {
       const hasAny = state.all.length > 0;
       const li = document.createElement('li');
       li.className = 'post-list-status';
-      li.textContent = hasAny ? '没有找到匹配的文章' : '这里还没有文章';
+      li.textContent = hasAny ? t('posts.noMatch') : t('posts.empty');
       ul.replaceChildren(li);
     } else {
       const fragment = document.createDocumentFragment();
@@ -329,7 +337,7 @@ function renderList(animate = false) {
   const paginationEl = document.querySelector('#pagination');
   // 检查元素是否存在，避免 TypeError
   if (paginationEl) {
-    paginationEl.textContent = `第 ${state.page}/${totalPages} 页`;
+    paginationEl.textContent = t('posts.pagination', { page: state.page, total: totalPages });
   }
 }
 
@@ -388,9 +396,9 @@ function loadPosts(force = false) {
   const refresh = document.querySelector('#refresh-posts');
   const refreshInfo = document.querySelector('#refresh-info');
   const refreshDeadline = startRefreshFeedback(refresh, force);
-  if (refreshInfo && (hadList || force)) refreshInfo.textContent = '正在刷新…';
+  if (refreshInfo && (hadList || force)) refreshInfo.textContent = t('posts.refreshing');
   if (!hadList) {
-    renderListStatus('正在加载文章…');
+    renderListStatus(t('posts.loading'));
     list?.querySelector('.post-list-status')?.classList.add('is-loading');
   }
   list?.setAttribute('aria-busy', 'true');
@@ -417,17 +425,17 @@ function loadPosts(force = false) {
     if (generation !== listGeneration) return;
     listFailed = true;
     if (hadList) {
-      if (refreshInfo) refreshInfo.textContent = '刷新失败';
+      if (refreshInfo) refreshInfo.textContent = t('posts.refreshFailed');
     } else {
       listLoaded = false;
-      renderListStatus(`加载失败：${err.message} `);
+      renderListStatus(t('posts.loadFailed', { message: err.message }));
       const message = list?.querySelector('.post-list-status');
       if (message) {
         const retry = document.createElement('button');
         retry.type = 'button';
         retry.className = 'panel-icon-button';
-        retry.setAttribute('aria-label', '重试');
-        retry.title = '重试';
+        retry.setAttribute('aria-label', t('posts.retry'));
+        retry.title = t('posts.retry');
         const span = document.createElement('span');
         span.setAttribute('aria-hidden', 'true');
         span.textContent = '↻';
@@ -455,9 +463,9 @@ async function main() {
   if (!document.querySelector('#post-list')) return;
 
   // 基本站点信息
-  document.title = `${CONFIG.SITE_TITLE}`;
+  document.title = t('meta.siteTitle');
 
-  renderListStatus('正在加载文章…');
+  renderListStatus(t('posts.loading'));
   document.querySelector('#post-list .post-list-status')?.classList.add('is-loading');
 
   // 绑定交互
@@ -533,7 +541,7 @@ main().catch(err => {
   if (list) {
     const li = document.createElement('li');
     li.className = 'error';
-    li.textContent = `加载失败：${err.message}`;
+    li.textContent = t('posts.loadFailed', { message: err.message });
     list.replaceChildren(li);
   }
 });
@@ -562,7 +570,11 @@ function updateClock() {
   // 检查时钟元素是否存在
   if (!clockEl) return;
 
-  clockEl.setAttribute('aria-label', `当前时间 ${hours}时${minutes}分${seconds}秒`);
+  clockEl.setAttribute('aria-label', t('time.clockAria', {
+    hours: hours,
+    minutes: minutes,
+    seconds: seconds
+  }));
 
   if (prevTimeStr === '' || clockEl.children.length !== timeStr.length) {
     clockEl.innerHTML = timeStr.split('').map(char => char === ':'
@@ -610,12 +622,12 @@ function updateClock() {
  * @param {Date} date - 当前日期
  */
 function updateDate(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-  const weekDay = weekDays[date.getDay()];
-  const dateStr = `${year}年${month}月${day}日 ${weekDay}`;
+  const dateStr = new Intl.DateTimeFormat(getLocale(), {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long'
+  }).format(date);
 
   // 只有当日期变化时才更新，避免不必要的DOM操作
   if (dateStr !== prevDateStr) {
@@ -637,7 +649,7 @@ function updateDayProgress(date) {
   const text = document.getElementById('day-progress-text');
 
   if (fill) fill.style.width = `${percent.toFixed(2)}%`;
-  if (text) text.textContent = `今日 ${Math.floor(percent)}%`;
+  if (text) text.textContent = t('time.dayProgress', { percent: Math.floor(percent) });
   if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percent)));
 }
 
@@ -818,8 +830,17 @@ function init() {
   }
 }
 
+/** DOM 就绪后执行；顶层 await 可能让 DOMContentLoaded 已经触发，这里同时兜底 */
+function onReady(callback) {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', callback, { once: true });
+  } else {
+    callback();
+  }
+}
+
 // 页面加载完成后初始化所有功能
-document.addEventListener('DOMContentLoaded', init);
+onReady(init);
 
 
 let adminPressCount = 0;
@@ -887,7 +908,7 @@ function setupSlides() {
   const updateFullscreenButton = () => {
     const active = Boolean(document.fullscreenElement);
     fullscreenButton.setAttribute('aria-pressed', String(active));
-    fullscreenButton.setAttribute('aria-label', active ? '退出全屏' : '进入全屏');
+    fullscreenButton.setAttribute('aria-label', active ? t('home.exitFullscreen') : t('home.enterFullscreen'));
   };
   const enterFullscreen = async () => {
     if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
@@ -941,7 +962,7 @@ function setupSlides() {
 }
 
 // 初始页面加载处理
-document.addEventListener('DOMContentLoaded', () => {
+onReady(() => {
   setupSlides();
 
   togglePage('main-page', false);
@@ -964,7 +985,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+onReady(() => {
   // 文章列表内的“返回首页”按钮
   const backHome = document.getElementById('back-home');
   if (backHome) {

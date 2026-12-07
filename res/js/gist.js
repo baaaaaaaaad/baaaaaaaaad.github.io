@@ -6,6 +6,7 @@
 // - Mock 数据：本地测试时使用，避免频繁请求 API
 // 安全注意：不要在源码里硬编码 token，管理页会让用户粘贴 PAT 到 localStorage。
 import { CONFIG } from './config.js';
+import { t } from './i18n.js';
 
 const API_BASE = 'https://api.github.com';
 
@@ -149,7 +150,7 @@ export const Gist = {
     }
     gist = gist || await this.getGist();
     const idx = gist.files['index.json'];
-    if (!idx) throw new Error('index.json 不存在，请先在你的 Gist 中创建它');
+    if (!idx) throw new Error(t('errors.indexMissing'));
     return fetchRawJSON(idx.raw_url);
   },
 
@@ -157,13 +158,13 @@ export const Gist = {
   async getPostFile(filename, gist = null) {
     if (USE_MOCK_DATA) {
       if (!MOCK_DATA.posts[filename]) {
-        throw new Error(`未找到文章文件：${filename}`);
+        throw new Error(t('errors.postFileMissing', { filename }));
       }
       return MOCK_DATA.posts[filename];
     }
     gist = gist || await this.getGist();
     const f = gist.files[filename];
-    if (!f) throw new Error(`未找到文章文件：${filename}`);
+    if (!f) throw new Error(t('errors.postFileMissing', { filename }));
     if (f.truncated === false && typeof f.content === 'string') return f.content;
     return fetchText(f.raw_url);
   },
@@ -196,7 +197,7 @@ export const Gist = {
     }
     gist = gist || await this.getGist();
     const idxFile = gist.files['index.json'];
-    if (!idxFile) throw new Error('index.json 不存在');
+    if (!idxFile) throw new Error(t('errors.indexMissing'));
 
     const currentIndex = index || await fetchRawJSON(idxFile.raw_url);
     const newIndex = indexUpdater(currentIndex);
@@ -248,7 +249,7 @@ export const Gist = {
     }
     gist = gist || await this.getGist();
     const idxFile = gist.files['index.json'];
-    if (!idxFile) throw new Error('index.json 不存在');
+    if (!idxFile) throw new Error(t('errors.indexMissing'));
 
     const currentIndex = index || await fetchRawJSON(idxFile.raw_url);
     const newIndex = indexUpdater(currentIndex);
@@ -308,9 +309,15 @@ export const Util = {
 
   /** 生成详情链接：新文章以 ID 定位，旧文章暂按原 slug 定位 */
   postUrl(post) {
-    if (!post.id) return `post.html?slug=${encodeURIComponent(post.slug || '')}`;
+    const lang = new URL(location.href).searchParams.get('lang');
+    if (!post.id) {
+      const legacy = new URLSearchParams({ slug: post.slug || '' });
+      if (lang) legacy.set('lang', lang);
+      return `post.html?${legacy}`;
+    }
     const params = new URLSearchParams({ id: post.id });
     if (post.slug) params.set('slug', post.slug);
+    if (lang) params.set('lang', lang);
     return `post.html?${params}`;
   },
 

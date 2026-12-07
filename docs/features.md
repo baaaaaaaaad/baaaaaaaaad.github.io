@@ -31,6 +31,13 @@
 - 管理面板只保留 PAT 保存/显隐/确认清除与新建/编辑表单，不再内嵌文章表格。编辑入口在文章列表：配置 PAT 后卡片显示编辑/删除按钮，点击编辑跳转到管理面板编辑器回填（`openEditor`），删除在列表内确认执行。保存沿用 `admin-posts-changed` 通知列表失效；PAT 保存/清除派发 `pat-changed` 更新列表按钮与草稿开关。仅在受控测试 Gist 上验证写操作：新建/更新同步写 Markdown 与索引，编辑保留创建时间及原文件名，删除需确认；空标题不写入，清空已有编辑内容前需确认。
 - 当前新建确认只检查编辑状态、标题和正文；slug 已有唯一性校验（P5，编辑排除自身），但多客户端写入仍可能覆盖，不应视作并发安全保证。
 
+## 中英文切换
+
+- 只切换界面文案，文章正文、标题、摘要、标签保持原文。语言优先级为 `?lang=zh|en` 查询参数 > `localStorage.lang` > 默认中文。
+- 首页右下方向按钮组与详情页右上导航都有语言切换按钮，切换后整页刷新并写入 `?lang=` 与 `localStorage.lang`；`<html lang>` 随之更新为 `zh-CN` / `en`。
+- 语言包放在 `res/lang/zh.json` 与 `res/lang/en.json`，由 `res/js/i18n.js` 运行时 fetch；静态文案通过 `data-i18n*` 属性替换，动态文案用 `t()` 取值，日期用 `Intl.DateTimeFormat` 格式化。
+- 详情页链接由 `Util.postUrl()` 带上 `?lang=`，在文章间跳转不会丢失语言；Giscus 评论在中英文下共用同一个 `post:<id>` Discussion，仅组件界面语言跟随站点语言。
+
 ## 数据、离线与无障碍
 
 - 真实读取匿名访问公开 Gist；写入使用本地 PAT，Mock 只修改内存、刷新重置，不验证真实鉴权和持久化。详情复用 Gist 响应；正文只有 `truncated === false` 且 `content` 为字符串时使用内嵌内容，否则走 raw URL；索引走 raw URL。

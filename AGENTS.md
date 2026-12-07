@@ -53,6 +53,7 @@ npx --yes serve .
 
 - `index.html`：首页时钟、日期、今日进度，以及同页搜索、文章列表和管理面板。
 - `post.html?id=...&slug=...`：新文章详情页（按永久 ID 定位）；旧文章暂用 `post.html?slug=...`。
+- 两个页面都支持 `?lang=zh|en` 切换界面语言（默认中文）；只翻译 UI 文案，文章正文不翻译。语言包在 `res/lang/`，由 `res/js/i18n.js` 管理。
 
 ## 文档索引
 

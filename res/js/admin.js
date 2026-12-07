@@ -4,6 +4,9 @@
 // - 新建：生成文件名 + Front Matter，更新 index.json
 // - 编辑：由首页文章列表调用 openEditor() 回填表单，保存时覆盖同一文件名
 import { Gist, Util } from './gist.js';
+import { initI18n, t } from './i18n.js';
+
+await initI18n();
 
 /** DOM 快捷选择 */
 function $(s) { return document.querySelector(s); }
@@ -26,7 +29,7 @@ function toast(msg) {
 /** 保证已配置 PAT，否则抛错提醒用户先配置 */
 function requirePAT() {
   const pat = localStorage.getItem('gh_pat');
-  if (!pat) throw new Error('未设置 PAT。请先在凭据设置中输入（仅勾选 gist 权限）。');
+  if (!pat) throw new Error(t('admin.patRequired'));
 }
 
 /** 从表单读取当前输入，生成文章元数据与正文 */
@@ -71,8 +74,8 @@ function setForm(meta, editingFilename = null) {
   if (hintEl) {
     if (editingFilename) {
       hintEl.textContent = meta.id
-        ? `文件名固定为 "${editingFilename}"；文章 ID 不变，修改 slug 不会使旧链接失效。`
-        : `旧文章暂按 slug 定位；文件名固定为 "${editingFilename}"，修改 slug 会使旧链接失效。`;
+        ? t('admin.hintNew', { filename: editingFilename })
+        : t('admin.hintOld', { filename: editingFilename });
       hintEl.style.display = 'block';
     } else {
       hintEl.textContent = '';
@@ -93,7 +96,7 @@ async function upsert(isUpdate, oldFilename) {
   const meta = readForm();
 
   if (!meta.title) {
-    toast('标题不能为空');
+    toast(t('admin.titleRequired'));
     return;
   }
 
@@ -104,19 +107,19 @@ async function upsert(isUpdate, oldFilename) {
   // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
   const existing = isUpdate ? posts.find(p => p.filename === oldFilename) : null;
   if (isUpdate && !existing) {
-    toast('该文章已不存在，可能已被删除');
+    toast(t('admin.articleMissing'));
     return;
   }
   if (isUpdate && !existing.id) {
     if (!meta.slug) {
-      toast('旧文章 slug 不能为空');
+      toast(t('admin.oldSlugRequired'));
       return;
     }
     const slugConflict = posts.some(p =>
       !p.id && p.filename !== oldFilename && p.slug === meta.slug
     );
     if (slugConflict) {
-      toast(`slug「${meta.slug}」已存在于旧文章，请更换后再保存`);
+      toast(t('admin.slugConflict', { slug: meta.slug }));
       return;
     }
   }
@@ -167,7 +170,7 @@ async function upsert(isUpdate, oldFilename) {
 
   document.dispatchEvent(new Event('admin-posts-changed'));
   editingFilename = filename;
-  toast('已保存');
+  toast(t('admin.saved'));
 }
 
 /** 绑定工具栏与编辑器：保存/清除 PAT、新建空白表单、保存按钮 */
@@ -185,13 +188,13 @@ function bindToolbar() {
     if (patInput) {
       patInput.disabled = hasPat;
       if (hasPat) patInput.value = '';
-      patInput.placeholder = hasPat ? '已保存（点击清除后可修改）' : '输入 PAT（仅 gist 权限）';
+      patInput.placeholder = hasPat ? t('admin.patSavedPlaceholder') : t('admin.patPlaceholder');
     }
     if (patToggle) {
       patToggle.style.display = hasPat ? 'none' : '';
     }
     if (patMeta) {
-      patMeta.textContent = hasPat ? 'PAT 已在本地，点击「清除」后可重新输入' : '仅在本地使用 PAT 写入 Gist';
+      patMeta.textContent = hasPat ? t('admin.patMetaHasPat') : t('admin.patMetaNoPat');
     }
     if (patSaveBtn) {
       patSaveBtn.disabled = hasPat || !patInput?.value.trim();
@@ -205,9 +208,9 @@ function bindToolbar() {
   if (patSaveBtn && patInput) {
     patSaveBtn.addEventListener('click', () => {
       const v = patInput.value.trim();
-      if (!v) { alert('请输入 PAT'); return; }
+      if (!v) { alert(t('admin.inputPat')); return; }
       localStorage.setItem('gh_pat', v);
-      toast('PAT 已保存到本地');
+      toast(t('admin.patSaved'));
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -215,9 +218,9 @@ function bindToolbar() {
 
   if (patClearBtn && patInput) {
     patClearBtn.addEventListener('click', () => {
-      if (!confirm('确定清除本地保存的 PAT？清除后无法写入 Gist。')) return;
+      if (!confirm(t('admin.confirmClearPat'))) return;
       localStorage.removeItem('gh_pat');
-      toast('已清除本地 PAT');
+      toast(t('admin.patCleared'));
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -227,7 +230,9 @@ function bindToolbar() {
     patToggle.addEventListener('click', () => {
       const isHidden = patInput.type === 'password';
       patInput.type = isHidden ? 'text' : 'password';
-      patToggle.setAttribute('aria-label', isHidden ? '隐藏 PAT' : '显示 PAT');
+      const label = isHidden ? t('admin.hidePat') : t('admin.showPat');
+      patToggle.setAttribute('aria-label', label);
+      patToggle.title = label;
       patToggle.textContent = isHidden ? '🙈' : '👁';
     });
   }
@@ -239,7 +244,7 @@ function bindToolbar() {
       const hasContent = editingFilename ||
         (titleEl && titleEl.value.trim()) ||
         (bodyEl && bodyEl.value.trim());
-      if (hasContent && !confirm('点击「新建」会清空当前表单，未保存的内容将丢失。确认继续？')) {
+      if (hasContent && !confirm(t('admin.confirmNew'))) {
         return;
       }
       editingFilename = null;
