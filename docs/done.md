@@ -1,0 +1,38 @@
+# 已完成任务
+
+> 从待办文档迁移的已完成、已关闭事项；未完成项仍保留在原文件。近期工作按日期记录。
+
+## 扩展与优化
+
+- [x] **Service Worker 离线缓存**：已实现根目录 `sw.js` + `res/js/sw-register.js` 全站共同注册。静态资源 cache-first，导航请求与 Gist API network-first；每次部署改 cache 名 `static-vN` 触发更新。
+- [x] **本地 vendor 依赖**：已下载 UMD 构建到 `res/js/vendor/marked.min.js` + `purify.min.js`，`post.html` 改本地路径，`post.js` 保留 `typeof` 守卫。
+- [x] **重构：管理面板移除文章表格，编辑/删除移入文章列表（配置 PAT 时显示），草稿开关 + 编辑跳转**（2026-11-26）。
+- [x] **文章列表编辑/删除样式**：卡片右上角放编辑/删除与草稿徽标（有 PAT 时），底部标签下显示「创建/更新」时间（到分钟，编辑过才显示更新）。
+- [x] **P1 索引去冗余**：`admin.js` 保存时不把正文 `body` 写入 `index.json` 条目，只存元数据。
+- [x] **P2 管理表格注入风险**：`renderTable` 由 `innerHTML` 改为 DOM API / `textContent`，错误提示同理。
+- [x] **P3 会话内复用 Gist 响应**：`getGist()` 结果内存缓存（短 TTL），管理/写操作复用。
+- [x] **P4 写路径健壮性**：`upsertPost`/`deletePost` 读取索引走 `ensureOK`，并复用调用方已获取的 gist/index。
+- [x] **P5 slug 唯一性校验**：新建时校验重名，编辑时排除自身。
+- [x] **P6 搜索图标安全属性**：`index.html` 三个 `target="_blank"` 链接补 `rel="noopener noreferrer"`。
+- [x] **P7 详情页 vendor 脚本加 `defer`**：marked/purify 不阻塞 HTML 解析。
+- [x] **P8 背景媒体降开销**：静态图压缩，视频/音频延迟到空闲时段加载。
+- [x] **P9 SW 预缓存 `post.html` 壳页面**：已纳入 `STATIC_ASSETS`。
+- [x] **P10 SW 动态缓存**：只缓存成功响应、动态缓存设容量上限；API 保持 network-first。
+- [x] **P11 排序容错**：`created_at` 缺失/非法时的兜底排序。
+- [x] **P12 死资产清理**：已删除 `res/icon/capitalism.svg`、`res/template/bird.html`、`res/template/bird-background.html`。
+
+## 管理面板
+
+- [x] **注入与安全**：管理表格已移除，卡片与表单均用 DOM API / `textContent` 渲染，无索引字段注入；隐藏入口和同文档面板不是鉴权或安全隔离。
+
+## 已决策（不实施）
+
+- [x] **使用 GitHub OAuth 替代 PAT 粘贴**：当前纯静态架构不可行；GitHub Device Flow 已移除，Authorization Code 流程需要不能暴露的 client_secret。
+- [x] **P13 时钟每秒动画开销**：已决定跳过，暂不处理。
+- [x] **P14 SEO/分享元数据**：已决定跳过。
+
+## 近期完成
+
+- [x] **2026-12-07 详情页主题背景**：移除详情页雨景节点和加载逻辑，改为亮暗主题 CSS 渐变 + 轻噪点；首页雨景保持不变。
+- [x] **2026-12-07 Giscus 主题同步**：Giscus 初始主题跟随站点主题，切换时通过 `theme-change` 和 `postMessage` 同步评论区亮暗主题。
+- [x] **2026-12-07 中英文切换**：只翻译 UI 文案，默认中文，用 `?lang=zh|en` 查询参数切换（其次 `localStorage.lang`）；语言包 `res/lang/{zh,en}.json` + `res/js/i18n.js`；评论在中英文下共用同一个 `post:<id>` Discussion。

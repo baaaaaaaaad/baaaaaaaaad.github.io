@@ -59,6 +59,7 @@ npx --yes serve .
 完整文档已拆分到 `docs/` 下，按需查阅：
 
 - [docs/overview.md](docs/overview.md) — 项目概览
+- [docs/done.md](docs/done.md) — 已完成任务归档
 - [docs/local-preview.md](docs/local-preview.md) — 本地预览
 - [docs/pages.md](docs/pages.md) — 页面说明与首页雨景背景排查
 - [docs/file-structure.md](docs/file-structure.md) — 文件结构与页面加载关系
