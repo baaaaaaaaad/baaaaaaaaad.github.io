@@ -8,6 +8,8 @@ import { Gist, Util } from './gist.js';
 import { setupThemeToggle } from './theme.js';
 import { renderNav } from './nav.js';
 
+const GISCUS_ORIGIN = 'https://giscus.app';
+
 renderNav('post');
 
 /** 返回上一页：站内来源使用浏览器历史，否则回首页 */
@@ -44,6 +46,36 @@ function normalizeLeadingTitle(body, title) {
     return body.slice(match[0].length);
   }
   return body.replace(/^(\s*)#(?=\s)/, '$1##');
+}
+
+function getThemeName() {
+  const storedTheme = localStorage.getItem('theme');
+  if (storedTheme === 'dark' || storedTheme === 'light') return storedTheme;
+  return document.body.classList.contains('dark-mode') ? 'dark' : 'light';
+}
+
+function syncGiscusTheme(theme = getThemeName()) {
+  const iframe = document.querySelector('iframe.giscus-frame');
+  iframe?.contentWindow?.postMessage({
+    giscus: { setConfig: { theme } }
+  }, GISCUS_ORIGIN);
+}
+
+function setupGiscusThemeSync() {
+  document.addEventListener('theme-change', (event) => {
+    syncGiscusTheme(event.detail?.theme || getThemeName());
+  });
+
+  const container = document.querySelector('#giscus-container');
+  if (!container) return;
+  const observer = new MutationObserver(() => {
+    const iframe = container.querySelector('iframe.giscus-frame');
+    if (!iframe) return;
+    iframe.addEventListener('load', () => syncGiscusTheme(), { once: true });
+    syncGiscusTheme();
+    observer.disconnect();
+  });
+  observer.observe(container, { childList: true, subtree: true });
 }
 
 /** 将 ISO 时间格式化为 YYYY.MM.DD */
@@ -98,7 +130,7 @@ function initGiscus(id) {
       reactionsEnabled: '1',
       emitMetadata: '0',
       inputPosition: 'bottom',
-      theme: 'preferred_color_scheme',
+      theme: getThemeName(),
       lang: 'zh-CN'
     });
 
@@ -110,6 +142,7 @@ function initGiscus(id) {
     }, 15000);
     window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
     container.append(script);
+    setupGiscusThemeSync();
     section.hidden = false;
   } catch (err) {
     console.warn('评论组件初始化失败', err);

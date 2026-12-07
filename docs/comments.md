@@ -13,7 +13,7 @@
 
 详情页在 `post.html` 正文下方加载 Giscus。新文章以永久 `id` 定位（URL 为 `post.html?id=...&slug=...`），使用 `specific` 映射、`data-term="post:<id>"`；接入代码将 `data-strict` 设为 `1`（配置页生成的脚本可能仍显示 `0`）。slug 仅用于可读描述，不参与评论关联。尚未迁移的旧文章仍通过 `post.html?slug=...` 阅读，暂不加载 Giscus，待旧文章迁移方案确定后再关联评论。
 
-评论脚本加载失败时不阻塞正文显示，并给出可访问的错误提示；若脚本加载成功但 GitHub 或 Giscus iframe 内部出错，站点无法可靠检测这种跨域内部故障。详情页主题切换暂使用 Giscus 的 `preferred_color_scheme`（跟随系统偏好，可能与站点手动切换的主题不同），后续再通过消息同步深色/浅色主题。
+评论脚本加载失败时不阻塞正文显示，并给出可访问的错误提示；若脚本加载成功但 GitHub 或 Giscus iframe 内部出错，站点无法可靠检测这种跨域内部故障。详情页初始主题按站点当前亮暗主题传入 Giscus，切换主题时通过 `postMessage` 同步 `dark` / `light`，不再依赖系统偏好。
 
 ## 备选方案
 
@@ -60,7 +60,7 @@ Giscus 配置生成器
 | Page ↔ Discussions Mapping | Specific term（文章 `post:<id>`） |
 | Discussion Category | General |
 | Enable reactions | 开启 |
-| Theme | preferred_color_scheme |
+| Theme | 运行时按站点主题传入 `dark` / `light` |
 
 以下代码只用于说明配置项；运行时由 `post.js` 将 `<id>` 换成真实 ID 并动态创建脚本，不要原样放进 `post.html`。评论仓库需要公开且已安装 Giscus App。
 
@@ -76,7 +76,7 @@ Giscus 配置生成器
         data-reactions-enabled="1"
         data-emit-metadata="0"
         data-input-position="bottom"
-        data-theme="preferred_color_scheme"
+        data-theme="dark"
         data-lang="zh-CN"
         crossorigin="anonymous"
         async>

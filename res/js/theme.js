@@ -1,5 +1,5 @@
 // 主题切换：首页、搜索页、管理页共用
-// - applyTheme 只切换 class 与 aria 状态
+// - applyTheme 切换 class、aria 状态并派发 theme-change
 // - setTheme 在支持时使用 view-transition 圆形扩散
 // - setupThemeToggle 默认单击切换；multiClick 时单击切主题、双击全屏
 const THEME_CLICK_DELAY = 250;
@@ -10,6 +10,9 @@ export function applyTheme(theme, persist) {
   if (persist) localStorage.setItem('theme', isDark ? 'dark' : 'light');
   const btn = document.getElementById('theme-toggle');
   if (btn) btn.setAttribute('aria-pressed', String(isDark));
+  document.dispatchEvent(new CustomEvent('theme-change', {
+    detail: { theme: isDark ? 'dark' : 'light' }
+  }));
 }
 
 export function setTheme(theme, persist = true, origin = null) {

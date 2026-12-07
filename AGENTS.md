@@ -60,7 +60,7 @@ npx --yes serve .
 
 - [docs/overview.md](docs/overview.md) — 项目概览
 - [docs/local-preview.md](docs/local-preview.md) — 本地预览
-- [docs/pages.md](docs/pages.md) — 页面说明与雨景背景排查
+- [docs/pages.md](docs/pages.md) — 页面说明与首页雨景背景排查
 - [docs/file-structure.md](docs/file-structure.md) — 文件结构与页面加载关系
 - [docs/features.md](docs/features.md) — 功能清单与回归约定
 - [docs/data.md](docs/data.md) — 数据读写（`index.json` 结构、约定）
