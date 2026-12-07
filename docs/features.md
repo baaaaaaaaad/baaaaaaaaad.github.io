@@ -34,7 +34,7 @@
 ## 中英文切换
 
 - 只切换界面文案，文章正文、标题、摘要、标签保持原文。语言优先级为 `?lang=zh|en` 查询参数 > `localStorage.lang` > 默认中文。
-- 首页右下方向按钮组与详情页右上导航都有语言切换按钮，切换后整页刷新并写入 `?lang=` 与 `localStorage.lang`；通过 `?lang=` 分享链接进入时只影响本次浏览，不覆盖接收者已保存的语言偏好。`<html lang>` 随之更新为 `zh-CN` / `en`。
+- 语言切换按钮只位于首页右下方向按钮组，切换后整页刷新并写入 `?lang=` 与 `localStorage.lang`；通过 `?lang=` 分享链接进入时只影响本次浏览，不覆盖接收者已保存的语言偏好。详情页右上导航只保留主题按钮，语言跟随 `localStorage.lang` 与首页带入的 `?lang=`。`<html lang>` 随之更新为 `zh-CN` / `en`。
 - 语言包放在 `res/lang/zh.json` 与 `res/lang/en.json`，由 `res/js/i18n.js` 运行时 fetch；静态文案通过 `data-i18n*` 属性替换，动态文案用 `t()` 取值，日期用 `Intl.DateTimeFormat` 格式化。
 - 详情页链接由 `Util.postUrl()` 带上 `?lang=`，在文章间跳转不会丢失语言；Giscus 评论在中英文下共用同一个 `post:<id>` Discussion，仅组件界面语言跟随站点语言。
 

@@ -737,19 +737,6 @@ body.admin-page {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .slide-navigation button,
-    .slide-navigation a {
-        transition: none;
-    }
-
-    .slide-navigation button:hover,
-    .slide-navigation button:focus-visible,
-    .slide-navigation button:active {
-        transform: none;
-    }
-}
-
 .slide-stage:not([data-view="home"]) .slide-navigation {
     visibility: hidden;
 }

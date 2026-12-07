@@ -33,11 +33,13 @@
 
 ## 近期完成
 
+- [x] **2026-12-07 中英切换入口只留首页**：移除详情页右上导航的语言按钮，详情页只保留主题按钮；`res/js/nav.js` 的详情页配置与 `languageButton` 清理，语言通过 `localStorage.lang` 与首页带入的 `?lang=` 传递，`i18n.js` 初始化、URL 语言传递与 Giscus 语言同步保留。
+- [x] **2026-12-07 移除减弱动画相关配置**：删除 `res/css/index.css` 中唯一的 `prefers-reduced-motion` 媒体查询；导航按钮 hover/active 轻量 transform 动画对所有用户生效。主题切换显式走 `document.startViewTransition`，`prefers-reduced-motion` 用户下仍直接切换（浏览器原生行为），`theme.js` 无需改动。
 - [x] **2026-12-07 详情页主题背景**：移除详情页雨景节点和加载逻辑，改为亮暗主题 CSS 渐变 + 轻噪点；首页雨景保持不变。
 - [x] **2026-12-07 Giscus 主题同步**：Giscus 初始主题跟随站点主题，切换时通过 `theme-change` 和 `postMessage` 同步评论区亮暗主题。
 - [x] **2026-12-07 中英文切换**：只翻译 UI 文案，默认中文，用 `?lang=zh|en` 查询参数切换（其次 `localStorage.lang`）；语言包 `res/lang/{zh,en}.json` + `res/js/i18n.js`；评论在中英文下共用同一个 `post:<id>` Discussion。
 - [x] **2026-12-07 首页雨声默认静音**：移除雨声自动播放尝试，只保留按钮手动播放；背景视频仍静音自动播放。
 - [x] **2026-12-07 缩短文章 ID**：新文章 ID 改为纯毫秒时间戳 Base36（约 8 位），同一毫秒连存时顺延 1ms；旧格式 ID 继续有效。
 - [x] **2026-12-07 Giscus 主题延迟确认**：评论区亮暗切换比正文略晚是跨域 iframe 应用主题的固有延迟，已记录在 known-pitfalls，不做额外改动。
-- [x] **2026-12-07 首页右下导航视觉优化**：图标 20px、间距 2px、内边距 8px；悬停/键盘焦点放大 1.12 倍、按下缩小，触屏不做悬停效果，减少动画偏好禁用过渡；44×44px 点击区域不变。
+- [x] **2026-12-07 首页右下导航视觉优化**：图标 20px、间距 2px、内边距 8px；悬停/键盘焦点放大 1.12 倍、按下缩小，触屏不做悬停效果；44×44px 点击区域不变。后续已移除减弱动画媒体查询，所有用户均保留过渡动画。
 - [x] **2026-12-07 首页背景简化（方案 B）**：移除 `.background-placeholder` / `.background-fallback` 两层静态图兜底，删除 `rain.jpg`、`rain-small.jpg`，保留 `#rain-background` 雨景视频；视频加载前/失败时的兜底改为主题底色加噪点。同步清理 `revealBackground` 淡入逻辑。
