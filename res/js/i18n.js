@@ -101,7 +101,8 @@ export async function initI18n() {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     lang = readInitialLang();
-    localStorage.setItem(LANGUAGE_KEY, lang);
+    // ?lang= 分享链接只影响本次浏览，不覆盖接收者已保存的语言偏好；
+    // 偏好仅在用户显式点击切换按钮时写入（见 attachLanguageSwitch）。
 
     const url = new URL(location.href);
     if (url.searchParams.get('lang') !== lang) {

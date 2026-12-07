@@ -26,6 +26,7 @@
 - `initI18n()` 是异步的，必须在渲染界面之前 `await`；语言包是运行时 `fetch` 的 `res/lang/*.json`，`sw.js` 的 `STATIC_ASSETS` 已包含它们，发布新语言包要同步提升 `static-vN`。
 - 顶层 `await` 会让模块在 `DOMContentLoaded` 之后才执行，此时再监听 `DOMContentLoaded` 不会触发；绑定事件前先判断 `document.readyState`。
 - 语言切换靠整页刷新实现，详情页链接必须带 `?lang=`（`Util.postUrl()` 已处理），否则从文章跳回列表会退回浏览器语言。
+- `?lang=` 分享链接只影响本次浏览，`initI18n()` 不把它写入 `localStorage`；只有显式点击切换按钮才持久化语言偏好，避免分享链接覆盖接收者的语言设置。
 - 评论（Giscus）在中英文下共用同一个 `post:<id>` Discussion，切换语言不会切换讨论区；只有 Giscus 自身的界面语言跟随站点语言。
 - 评论（Giscus）的主题切换是异步的：主题按钮点击后先触发 View Transition，再通过 `postMessage` 通知 iframe，评论区亮暗切换会比正文略晚；这是跨域 iframe 的固有延迟，不是缺陷。
 
