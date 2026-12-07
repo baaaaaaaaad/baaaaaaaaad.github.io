@@ -5,6 +5,8 @@ let lang = DEFAULT_LANG;
 let messages = {};
 let initPromise = null;
 let switchAttached = false;
+let switching = null;
+const messageCache = new Map();
 
 function normalize(value) {
   const v = String(value || '').toLowerCase();
@@ -20,9 +22,12 @@ function readInitialLang() {
 }
 
 async function loadMessages(target) {
+  if (messageCache.has(target)) return messageCache.get(target);
   const response = await fetch(`res/lang/${target}.json`);
   if (!response.ok) throw new Error(`Failed to load locale: ${target}`);
-  return response.json();
+  const messages = await response.json();
+  messageCache.set(target, messages);
+  return messages;
 }
 
 function applyStatic(root) {
@@ -68,10 +73,7 @@ function attachLanguageSwitch() {
     const btn = event.target.closest('#language-toggle');
     if (!btn) return;
     const next = lang === 'zh' ? 'en' : 'zh';
-    localStorage.setItem(LANGUAGE_KEY, next);
-    const url = new URL(location.href);
-    url.searchParams.set('lang', next);
-    location.assign(url.toString());
+    setLang(next);
   });
 }
 
@@ -124,4 +126,37 @@ export async function initI18n() {
     return lang;
   })();
   return initPromise;
+}
+
+export async function setLang(target) {
+  const next = normalize(target);
+  if (next === lang || switching) return switching;
+
+  const current = lang;
+  switching = (async () => {
+    try {
+      const [loadedMessages] = await Promise.all([
+        loadMessages(next),
+        new Promise(resolve => requestAnimationFrame(resolve))
+      ]);
+
+      messages = loadedMessages;
+      lang = next;
+      localStorage.setItem(LANGUAGE_KEY, next);
+      const url = new URL(location.href);
+      url.searchParams.set('lang', next);
+      history.replaceState(null, '', url.toString());
+
+      document.documentElement.lang = getLocale();
+      applyStatic(document);
+      updateToggleLabels();
+      document.dispatchEvent(new CustomEvent('language-change', {
+        detail: { language: next, previous: current }
+      }));
+    } finally {
+      switching = null;
+    }
+  })();
+
+  return switching;
 }

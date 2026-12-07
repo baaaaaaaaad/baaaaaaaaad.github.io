@@ -33,6 +33,7 @@
 
 ## 近期完成
 
+- [x] **2026-12-07 中英文切换局部重渲染**：首页语言按钮改为调用 `setLang()`，加载目标语言包后更新静态文案并派发 `language-change`；时钟、日期、今日进度、文章列表、分页、筛选选项、草稿开关、雨声按钮、全屏按钮、列表/管理面板提示与 PAT 动态文案局部刷新，已缓存数据不重新请求，页面不整页刷新。
 - [x] **2026-12-07 中英切换入口只留首页**：移除详情页右上导航的语言按钮，详情页只保留主题按钮；`res/js/nav.js` 的详情页配置与 `languageButton` 清理，语言通过 `localStorage.lang` 与首页带入的 `?lang=` 传递，`i18n.js` 初始化、URL 语言传递与 Giscus 语言同步保留。
 - [x] **2026-12-07 移除减弱动画相关配置**：删除 `res/css/index.css` 中唯一的 `prefers-reduced-motion` 媒体查询；导航按钮 hover/active 轻量 transform 动画对所有用户生效。主题切换显式走 `document.startViewTransition`，`prefers-reduced-motion` 用户下仍直接切换（浏览器原生行为），`theme.js` 无需改动。
 - [x] **2026-12-07 详情页主题背景**：移除详情页雨景节点和加载逻辑，改为亮暗主题 CSS 渐变 + 轻噪点；首页雨景保持不变。

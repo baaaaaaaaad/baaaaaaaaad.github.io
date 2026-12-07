@@ -13,16 +13,26 @@ function $(s) { return document.querySelector(s); }
 
 /** 当前正在编辑的文件名；为 null 时表示新建 */
 let editingFilename = null;
+let adminToastKey = null;
+let adminToastParams = {};
+let syncPatState = () => {};
+let editingHintKey = null;
 
 /** 简单的消息提示 */
 function toast(msg) {
-  const t = $('#toast');
-  if (t) {
-    t.textContent = msg;
-    t.style.opacity = 1;
-    setTimeout(() => t.style.opacity = 0, 2000);
+  toastKey(null, { message: msg });
+}
+
+function toastKey(key, params = {}) {
+  adminToastKey = key;
+  adminToastParams = params;
+  const toastEl = $('#toast');
+  if (toastEl) {
+    toastEl.textContent = key ? t(key, params) : params.message || '';
+    toastEl.style.opacity = 1;
+    setTimeout(() => toastEl.style.opacity = 0, 2000);
   } else {
-    console.log(msg);
+    console.log(key ? t(key, params) : params.message || '');
   }
 }
 
@@ -73,11 +83,11 @@ function setForm(meta, editingFilename = null) {
 
   if (hintEl) {
     if (editingFilename) {
-      hintEl.textContent = meta.id
-        ? t('admin.hintNew', { filename: editingFilename })
-        : t('admin.hintOld', { filename: editingFilename });
+      editingHintKey = meta.id ? 'admin.hintNew' : 'admin.hintOld';
+      hintEl.textContent = t(editingHintKey, { filename: editingFilename });
       hintEl.style.display = 'block';
     } else {
+      editingHintKey = null;
       hintEl.textContent = '';
       hintEl.style.display = 'none';
     }
@@ -96,7 +106,7 @@ async function upsert(isUpdate, oldFilename) {
   const meta = readForm();
 
   if (!meta.title) {
-    toast(t('admin.titleRequired'));
+    toastKey('admin.titleRequired');
     return;
   }
 
@@ -107,19 +117,19 @@ async function upsert(isUpdate, oldFilename) {
   // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
   const existing = isUpdate ? posts.find(p => p.filename === oldFilename) : null;
   if (isUpdate && !existing) {
-    toast(t('admin.articleMissing'));
+    toastKey('admin.articleMissing');
     return;
   }
   if (isUpdate && !existing.id) {
     if (!meta.slug) {
-      toast(t('admin.oldSlugRequired'));
+      toastKey('admin.oldSlugRequired');
       return;
     }
     const slugConflict = posts.some(p =>
       !p.id && p.filename !== oldFilename && p.slug === meta.slug
     );
     if (slugConflict) {
-      toast(t('admin.slugConflict', { slug: meta.slug }));
+      toastKey('admin.slugConflict', { slug: meta.slug });
       return;
     }
   }
@@ -171,7 +181,7 @@ async function upsert(isUpdate, oldFilename) {
 
   document.dispatchEvent(new Event('admin-posts-changed'));
   editingFilename = filename;
-  toast(t('admin.saved'));
+  toastKey('admin.saved');
 }
 
 /** 绑定工具栏与编辑器：保存/清除 PAT、新建空白表单、保存按钮 */
@@ -184,7 +194,7 @@ function bindToolbar() {
   const patToggle = $('#pat-toggle');
   const patMeta = document.querySelector('header .meta');
 
-  function syncPatState() {
+  syncPatState = () => {
     const hasPat = !!localStorage.getItem('gh_pat');
     if (patInput) {
       patInput.disabled = hasPat;
@@ -200,7 +210,7 @@ function bindToolbar() {
     if (patSaveBtn) {
       patSaveBtn.disabled = hasPat || !patInput?.value.trim();
     }
-  }
+  };
 
   if (patInput) patInput.addEventListener('input', syncPatState);
 
@@ -211,7 +221,7 @@ function bindToolbar() {
       const v = patInput.value.trim();
       if (!v) { alert(t('admin.inputPat')); return; }
       localStorage.setItem('gh_pat', v);
-      toast(t('admin.patSaved'));
+      toastKey('admin.patSaved');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -221,7 +231,7 @@ function bindToolbar() {
     patClearBtn.addEventListener('click', () => {
       if (!confirm(t('admin.confirmClearPat'))) return;
       localStorage.removeItem('gh_pat');
-      toast(t('admin.patCleared'));
+      toastKey('admin.patCleared');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -262,7 +272,17 @@ function bindToolbar() {
   }
 }
 
+
 let initialized = false;
+
+document.addEventListener('language-change', () => {
+  syncPatState();
+  if (editingFilename && editingHintKey) {
+    const hintEl = $('#slug-hint');
+    if (hintEl) hintEl.textContent = t(editingHintKey, { filename: editingFilename });
+  }
+  if (adminToastKey) toastKey(adminToastKey, adminToastParams);
+});
 
 export async function initAdmin() {
   if (initialized) return;

@@ -19,6 +19,7 @@ if (rainAudio && rainAudioToggle) {
   const updateAudioButton = () => {
     rainAudioToggle.textContent = playing ? '🔇' : '🔊';
     rainAudioToggle.setAttribute('aria-label', playing ? t('home.muteRain') : t('home.playRain'));
+    rainAudioToggle.title = playing ? t('home.muteRain') : t('home.playRain');
     rainAudioToggle.setAttribute('aria-pressed', String(playing));
   };
   const stopRain = () => {
@@ -65,6 +66,7 @@ if (rainAudio && rainAudioToggle) {
     if (playing) stopRain();
     else playRain();
   });
+  rainAudioToggle.addEventListener('language-change', () => updateAudioButton());
   // 首页默认静音，雨声仅在用户点击按钮后播放。
 }
 
@@ -221,11 +223,14 @@ function hasPat() {
 
 /** 列表级轻提示（删除成功/失败等） */
 let listToastTimer = null;
-function showListToast(msg) {
+function showListToastKey(key, params = {}) {
+  listToastKey = key;
+  listToastParams = params;
   const el = document.querySelector('#list-toast');
   if (!el) return;
-  el.textContent = msg;
-  el.style.opacity = '1';
+  const message = t(key, params);
+  el.textContent = message;
+  el.style.opacity = message ? '1' : '0';
   clearTimeout(listToastTimer);
   listToastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2000);
 }
@@ -242,6 +247,62 @@ function updateDraftToggle() {
   }
 }
 
+/** 更新全屏按钮的状态与文案 */
+function updateFullscreenButton() {
+  const fullscreenButton = document.querySelector('#fullscreen-toggle');
+  if (!fullscreenButton) return;
+  const active = Boolean(document.fullscreenElement);
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+  fullscreenButton.setAttribute('aria-label', active ? t('home.exitFullscreen') : t('home.enterFullscreen'));
+}
+
+/** 语言切换后，重渲染已缓存的文章数据和受状态影响的动态文案 */
+function updateLanguageContent() {
+  refreshLocaleContent();
+  listStatusKey = null;
+  if (listLoadPromise && !listRendered && !listFailed) {
+    renderListStatusKey('posts.loading');
+    document.querySelector('#post-list .post-list-status')?.classList.add('is-loading');
+  } else if (!listLoadPromise && listLoaded) {
+    rebuildFilters();
+    applyFilter(false, true);
+  } else if (!listLoadPromise && listFailed && !listRendered) {
+    listStatusKey = 'posts.loadFailed';
+    listStatusParams = { message: listLoadErrorMessage || '' };
+    renderListStatus(t('posts.loadFailed', { message: listLoadErrorMessage || '' }));
+    const message = document.querySelector('#post-list .post-list-status');
+    if (message) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'panel-icon-button';
+      retry.setAttribute('aria-label', t('posts.retry'));
+      retry.title = t('posts.retry');
+      const span = document.createElement('span');
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = '↻';
+      retry.append(span);
+      retry.addEventListener('click', () => loadPosts(true));
+      message.append(retry);
+    }
+  }
+  updateDraftToggle();
+  const refreshInfo = document.querySelector('#refresh-info');
+  if (refreshInfo && !listLoadPromise) {
+    if (listFailed && listRendered) refreshInfo.textContent = t('posts.refreshFailed');
+    else if (listRendered) updateRefreshTime(refreshInfo);
+  }
+  updateFullscreenButton();
+  if (listToastKey) showListToastKey(listToastKey, listToastParams);
+}
+
+function renderListStatusKey(key, params = {}) {
+  listStatusKey = key;
+  listStatusParams = params;
+  renderListStatus(t(key, params));
+}
+
+document.addEventListener('language-change', updateLanguageContent);
+
 /** 文章卡片上的“编辑/删除”按钮点击处理 */
 async function handlePostAction(e) {
   const btn = e.target.closest('button[data-act]');
@@ -255,7 +316,7 @@ async function handlePostAction(e) {
       const { openEditor } = await import('./admin.js');
       await openEditor(post);
     } catch (err) {
-      showListToast(t('posts.editFailed', { message: err.message || err }));
+      showListToastKey('posts.editFailed', { message: err.message || err });
     }
   } else if (btn.dataset.act === 'del') {
     if (!confirm(t('posts.confirmDelete', { title: post.title }))) return;
@@ -267,10 +328,10 @@ async function handlePostAction(e) {
           return index;
         }
       });
-      showListToast(t('posts.deleted'));
+      showListToastKey('posts.deleted');
       loadPosts(true);
     } catch (err) {
-      showListToast(t('posts.deleteFailed', { message: err.message || err }));
+      showListToastKey('posts.deleteFailed', { message: err.message || err });
     }
   }
 }
@@ -355,6 +416,13 @@ let listLoaded = false;
 let listRendered = false;
 let listFailed = false;
 let listGeneration = 0;
+let listToastKey = null;
+let listToastParams = {};
+let listStatusKey = null;
+let listStatusParams = {};
+let listLoadErrorMessage = null;
+let prevTimeStr = '';
+let prevDateStr = '';
 
 document.addEventListener('admin-posts-changed', () => {
   listGeneration++;
@@ -373,7 +441,7 @@ function loadPosts(force = false) {
   const refreshDeadline = startRefreshFeedback(refresh, force);
   if (refreshInfo && (hadList || force)) refreshInfo.textContent = t('posts.refreshing');
   if (!hadList) {
-    renderListStatus(t('posts.loading'));
+    renderListStatusKey('posts.loading');
     list?.querySelector('.post-list-status')?.classList.add('is-loading');
   }
   list?.setAttribute('aria-busy', 'true');
@@ -403,7 +471,8 @@ function loadPosts(force = false) {
       if (refreshInfo) refreshInfo.textContent = t('posts.refreshFailed');
     } else {
       listLoaded = false;
-      renderListStatus(t('posts.loadFailed', { message: err.message }));
+      listLoadErrorMessage = err.message;
+      renderListStatusKey('posts.loadFailed', { message: err.message });
       const message = list?.querySelector('.post-list-status');
       if (message) {
         const retry = document.createElement('button');
@@ -440,7 +509,7 @@ async function main() {
   // 基本站点信息
   document.title = t('meta.siteTitle');
 
-  renderListStatus(t('posts.loading'));
+  renderListStatusKey('posts.loading');
   document.querySelector('#post-list .post-list-status')?.classList.add('is-loading');
 
   // 绑定交互
@@ -514,16 +583,11 @@ main().catch(err => {
   console.error(err);
   const list = document.querySelector('#post-list');
   if (list) {
-    const li = document.createElement('li');
-    li.className = 'error';
-    li.textContent = t('posts.loadFailed', { message: err.message });
-    list.replaceChildren(li);
+    listLoadErrorMessage = err.message;
+    listFailed = true;
+    renderListStatusKey('posts.loadFailed', { message: err.message });
   }
 });
-
-// 存储上一次的时间字符串，用于比较时间是否变化
-let prevTimeStr = '';
-let prevDateStr = '';
 
 /**
  * 实时更新时间并拆分字符进行动画处理
@@ -626,6 +690,12 @@ function updateDayProgress(date) {
   if (fill) fill.style.width = `${percent.toFixed(2)}%`;
   if (text) text.textContent = t('time.dayProgress', { percent: Math.floor(percent) });
   if (bar) bar.setAttribute('aria-valuenow', String(Math.round(percent)));
+}
+
+/** 语言切换后立即刷新依赖当前 locale 的时间与进度文案 */
+function refreshLocaleContent() {
+  prevDateStr = '';
+  updateClock();
 }
 
 /**
@@ -880,11 +950,6 @@ function togglePage(pageName, focus = true) {
 function setupSlides() {
   const stage = document.getElementById('slide-stage');
   const fullscreenButton = document.getElementById('fullscreen-toggle');
-  const updateFullscreenButton = () => {
-    const active = Boolean(document.fullscreenElement);
-    fullscreenButton.setAttribute('aria-pressed', String(active));
-    fullscreenButton.setAttribute('aria-label', active ? t('home.exitFullscreen') : t('home.enterFullscreen'));
-  };
   const enterFullscreen = async () => {
     if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
     try {
