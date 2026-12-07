@@ -20,6 +20,8 @@
     "dayProgressAria": "Day progress",
     "playRain": "Play rain sound",
     "muteRain": "Mute rain sound",
+    "playMusic": "Play music",
+    "pauseMusic": "Pause music",
     "enterAdmin": "Go left to admin",
     "enterFullscreen": "Enter fullscreen",
     "exitFullscreen": "Exit fullscreen",

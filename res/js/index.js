@@ -70,6 +70,32 @@ if (rainAudio && rainAudioToggle) {
   // 首页默认静音，雨声仅在用户点击按钮后播放。
 }
 
+const musicAudio = document.querySelector('#music-audio');
+const musicToggle = document.querySelector('#music-toggle');
+if (musicAudio && musicToggle) {
+  const updateMusicButton = () => {
+    const playing = !musicAudio.paused && !musicAudio.ended;
+    musicToggle.textContent = playing ? '⏸' : '🎵';
+    musicToggle.setAttribute('aria-label', playing ? t('home.pauseMusic') : t('home.playMusic'));
+    musicToggle.setAttribute('aria-pressed', String(playing));
+  };
+  musicToggle.addEventListener('click', async () => {
+    if (musicAudio.paused) {
+      try {
+        await musicAudio.play();
+      } catch (error) {
+        musicAudio.pause();
+      }
+    } else {
+      musicAudio.pause();
+    }
+    updateMusicButton();
+  });
+  ['play', 'pause', 'ended', 'error'].forEach(type => musicAudio.addEventListener(type, updateMusicButton));
+  musicToggle.addEventListener('language-change', updateMusicButton);
+  updateMusicButton();
+}
+
 const rainBackground = document.querySelector('#rain-background');
 
 if (rainBackground) {

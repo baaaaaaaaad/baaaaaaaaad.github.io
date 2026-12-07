@@ -36,3 +36,4 @@
 - `USE_MOCK_DATA = true` 时不会访问 GitHub，所有写操作只改内存，刷新后丢失；若线上"保存后刷新没了"或看到示例文章，先检查是不是被改成 `true`（当前默认 `false`）。
 - 主题逻辑统一在 `res/js/theme.js`；不要再把 `applyTheme/setTheme/setupThemeToggle` 复制回 `index.js` 或 `admin.js`。新增需要主题切换的页面时从该模块导入。
 - 不要提交任何 token、真实个人敏感信息；`.gitignore` 已忽略 `.vscode/`、`node_modules/`、`dist/`、`.vercel/`、`.old/`。
+- 首页音乐按钮直接以 `<audio src>` 播放悦听外链：跨域 `<audio>` 播放不受 CORS 限制，但 `fetch()` 读取悦听歌曲页或 MP3 会被同源策略拦截，无法用它实时解析推荐歌单；换歌只能改 `index.html` 中 `#music-audio` 的 `src`。外链可能失效或限流，按钮在 `error` 事件后复位，不写入本地存储，也不由 Service Worker 缓存。

@@ -18,6 +18,7 @@
 <body class="dark-mode">
    <video id="rain-background" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
    <audio id="rain-audio" loop preload="none" src="res/audio/rain.mp3"></audio>
+   <audio id="music-audio" preload="none" src="https://www.yueting.net/server/1/677188022.mp3"></audio>
 
     <div class="slide-stage" id="slide-stage" data-view="home">
     <main class="content-container page" id="main-page" tabindex="-1">
@@ -39,6 +40,7 @@
 
     <nav class="slide-navigation" aria-label="页面导航" data-i18n-aria-label="home.pageNav">
         <button type="button" id="rain-audio-toggle" aria-label="播放雨声" aria-pressed="false" data-i18n-aria-label="home.playRain">🔊</button>
+        <button type="button" id="music-toggle" aria-label="播放音乐" aria-pressed="false" data-i18n-aria-label="home.playMusic">🎵</button>
         <button type="button" id="admin-toggle" aria-label="向左进入管理页" data-i18n-aria-label="home.enterAdmin" data-i18n-title="home.enterAdmin">⬅️</button>
         <button type="button" id="fullscreen-toggle" aria-label="进入全屏" aria-pressed="false" data-i18n-aria-label="home.enterFullscreen" data-i18n-title="home.enterFullscreen">⬆️</button>
         <button type="button" data-slide="article" aria-controls="article-page" aria-label="进入文章列表" data-i18n-aria-label="home.enterArticles" data-i18n-title="home.enterArticles">⬇️</button>
