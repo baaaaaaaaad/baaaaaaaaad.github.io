@@ -657,22 +657,26 @@ function updateClock() {
 }
 
 /**
- * 更新公历日期显示
+ * 更新公历日期及另一种语言的悬停提示
  * @param {Date} date - 当前日期
  */
 function updateDate(date) {
-  const dateStr = new Intl.DateTimeFormat(getLocale(), {
+  const locale = getLocale();
+  const options = {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
     weekday: 'long'
-  }).format(date);
+  };
+  const dateStr = new Intl.DateTimeFormat(locale, options).format(date);
 
   // 只有当日期变化时才更新，避免不必要的DOM操作
   if (dateStr !== prevDateStr) {
-    const dateEl = document.getElementById('date');
+    const dateEl = document.querySelector('#date');
     if (dateEl) {
+      const tooltipLocale = locale === 'zh-CN' ? 'en' : 'zh-CN';
       dateEl.textContent = dateStr;
+      dateEl.title = new Intl.DateTimeFormat(tooltipLocale, options).format(date);
     }
     prevDateStr = dateStr;
   }
