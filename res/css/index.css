@@ -23,6 +23,8 @@
     --dark-shadow-medium: rgba(255, 255, 255, 0.1);
     --dark-card-bg: #2a2a2a;
     --dark-search-bg: #333333;
+
+    --noise-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 /* 基础布局 */
@@ -65,8 +67,7 @@ body {
     align-items: center;
     justify-content: center;
     background-color: var(--bg-color);
-    background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+    background-image: var(--noise-texture);
     background-repeat: repeat;
     background-size: 180px 180px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -1252,21 +1253,32 @@ body.post-page .back-button:hover {
     background: var(--search-bg);
 }
 
-/* 详情页复用首页静态雨景背景：仅暗色主题显示，亮色下移除避免与主题冲突 */
-body.post-page .background-fallback {
-    display: none;
+/* 详情页使用纯 CSS 主题背景，不再加载首页雨景图片 */
+body.post-page {
+    --post-background:
+        radial-gradient(circle at 85% 10%, rgba(74, 144, 226, 0.14), transparent 42%),
+        radial-gradient(circle at 10% 90%, rgba(226, 142, 140, 0.1), transparent 38%),
+        linear-gradient(135deg, #f7f8fb 0%, #eef2f8 55%, #f8f4ef 100%);
+    background-image: none;
 }
 
-body.post-page.dark-mode .background-fallback {
-    display: block;
+body.post-page.dark-mode {
+    --post-background:
+        radial-gradient(circle at 85% 10%, rgba(74, 144, 226, 0.18), transparent 42%),
+        radial-gradient(circle at 10% 90%, rgba(170, 124, 162, 0.14), transparent 38%),
+        linear-gradient(135deg, #11151b 0%, #1b2028 55%, #211d27 100%);
 }
 
-body.post-page .background-placeholder {
-    display: none;
-}
-
-body.post-page.dark-mode .background-placeholder {
-    display: block;
+body.post-page::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--noise-texture), var(--post-background);
+    background-position: 0 0, center, center, center;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    background-size: 180px 180px, cover, cover, cover;
 }
 
 body.post-page header,
