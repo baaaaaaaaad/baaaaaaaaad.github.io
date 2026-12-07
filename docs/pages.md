@@ -13,7 +13,7 @@
 
 首页的 `#rain-background` 默认静音、循环、内联播放，`preload="none"`；`res/js/index.js` 在页面 load 后的空闲时段再设置视频地址并调用 `play()`，优先加载其它资源。只有收到 `playing` 事件才显示视频。播放失败或页面隐藏时显示 `res/img/rain.jpg`，图片不可用时使用渐变兜底；页面隐藏时暂停。`sw.js` 跳过 `rain.mp4` 和 `rain.mp3`，离线时不能依赖其播放。
 
-雨声是独立于静音视频的 `res/audio/rain.mp3`：音频元素使用 `preload="none"`，页面 load 后空闲时段再尝试自动播放（可能被浏览器策略阻止），不占用初始加载；首页导航按钮可播放或静音，状态通过 `aria-label` 和 `aria-pressed` 表示。支持 Web Audio 时解码后使用循环 BufferSource，不支持时回退到循环音频元素；加载或播放失败会恢复按钮状态。音频不会随页面隐藏或切换面板自动暂停。
+雨声是独立于静音视频的 `res/audio/rain.mp3`：音频元素使用 `preload="none"`，首页默认静音、不自动播放，只在用户点击导航按钮后播放；状态通过 `aria-label` 和 `aria-pressed` 表示。支持 Web Audio 时解码后使用循环 BufferSource，不支持时回退到循环音频元素；加载或播放失败会恢复按钮状态。音频不会随页面隐藏或切换面板自动暂停。
 
 **排查背景不显示：** 请求成功不代表视频已解码或开始播放；`play()` 的错误目前被静默处理。检查浏览器自动播放策略、编码、页面隐藏和旧 Service Worker 缓存。
 

@@ -294,12 +294,15 @@ export const Util = {
       .replace(/-+/g, '-');
   },
 
-  /** 新文章的永久 ID：毫秒时间戳 Base36 + 8 位随机后缀；保存前仍须校验唯一性 */
-  newPostId() {
-    const bytes = new Uint8Array(5);
-    crypto.getRandomValues(bytes);
-    const random = bytes.reduce((n, byte) => n * 256 + byte, 0);
-    return `${Date.now().toString(36)}-${random.toString(36).padStart(8, '0')}`;
+  /** 新文章的永久 ID：毫秒时间戳 Base36；同一毫秒冲突时顺延 1ms，保证短且唯一 */
+  newPostId(isTaken = () => false) {
+    let stamp = Date.now();
+    let id = stamp.toString(36);
+    while (isTaken(id)) {
+      stamp += 1;
+      id = stamp.toString(36);
+    }
+    return id;
   },
 
   /** 当前时间的 ISO 字符串（用于 created_at/updated_at） */

@@ -17,7 +17,6 @@ else window.addEventListener('load', revealBackground, { once: true });
 const rainAudio = document.querySelector('#rain-audio');
 const rainAudioToggle = document.querySelector('#rain-audio-toggle');
 if (rainAudio && rainAudioToggle) {
-  let interacted = false;
   let playing = false;
   let generation = 0;
   let context;
@@ -70,27 +69,10 @@ if (rainAudio && rainAudioToggle) {
     }
   };
   rainAudioToggle.addEventListener('click', () => {
-    interacted = true;
     if (playing) stopRain();
     else playRain();
   });
-  const tryAutoplay = () => {
-    if (interacted) return;
-    const current = generation;
-    rainAudio.play().then(() => {
-      if (interacted || current !== generation) return;
-      rainAudio.pause();
-      playRain();
-    }).catch(() => {});
-  };
-  // 延迟到 load 后的空闲时段再尝试自动播放，优先加载其它资源
-  const tryAutoplayLater = () => {
-    const run = () => { if (!interacted) tryAutoplay(); };
-    if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
-    else window.setTimeout(run, 3000);
-  };
-  if (document.readyState === 'complete') tryAutoplayLater();
-  else window.addEventListener('load', tryAutoplayLater, { once: true });
+  // 首页默认静音，雨声仅在用户点击按钮后播放。
 }
 
 const rainBackground = document.querySelector('#rain-background');

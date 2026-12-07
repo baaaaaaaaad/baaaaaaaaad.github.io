@@ -126,10 +126,11 @@ async function upsert(isUpdate, oldFilename) {
 
   let id = existing?.id;
   if (!isUpdate) {
-    // 时间戳不是唯一性保证；同时检查 ID 与将创建的文件名。
-    do {
-      id = Util.newPostId();
-    } while (posts.some(p => p.id === id || p.filename === Util.buildFilename(now, id)));
+    // 时间戳 ID 仅在极短间隔内连存时可能冲突，冲突时由 newPostId 顺延 1ms；
+    // 同时检查 ID 与将创建的文件名，避免历史数据撞名。
+    id = Util.newPostId(candidate =>
+      posts.some(p => p.id === candidate || p.filename === Util.buildFilename(now, candidate))
+    );
   }
   const filename = existing?.filename || Util.buildFilename(now, id);
   const createdAt = existing?.created_at || now;
