@@ -14,7 +14,6 @@
 │  │  ├─ zh.json             # 中文文案（默认）
 │  │  └─ en.json             # 英文文案
 │  ├─ video/rain.mp4          # 首页雨景背景视频
-│  ├─ img/rain.jpg            # 首页静态背景兜底
 │  └─ js/
 │     ├─ config.js            # 导出 CONFIG（GIST_ID / OWNER / SITE_* / PAGE_SIZE）
 │     ├─ gist.js              # GitHub API 封装、Mock 数据、Gist、Util

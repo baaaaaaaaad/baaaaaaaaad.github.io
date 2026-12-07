@@ -13,13 +13,13 @@
 - 详情页渲染前会处理正文开头的 H1：与标题重复时移除，否则降级为 H2（`post.js` 的 `normalizeLeadingTitle`），避免一页出现两个 H1；正文其他位置的 H1 样式按 `article h1` 收敛。
 - 详情页 `#navigation` 默认带 `hidden`，只有存在上一篇/下一篇时才移除；`#next-post` 需要 `margin-left: auto` 才能单独靠右。
 - 首页方向按钮控制面板、管理面板和全屏；详情页的 `#theme-toggle` 由 `theme.js` 单击切换主题。
-- 详情页不再包含 `.background-placeholder` / `.background-fallback`，亮暗背景由 `body.post-page::before` 的 CSS 渐变和噪点层提供；首页的同类节点与加载逻辑仍需保留。
+- 详情页不再包含 `.background-placeholder` / `.background-fallback`，亮暗背景由 `body.post-page::before` 的 CSS 渐变和噪点层提供；首页的同类节点与加载逻辑已随背景方案调整移除，视频兜底为主题底色加噪点。
 - `theme.js` 每次应用主题都会派发 `theme-change`，`post.js` 用它同步 Giscus；新增主题消费者时继续监听该事件，不要复制主题切换逻辑。
 - `theme.js` 的 `toggleFullscreen()` 使用 WebKit/MS 前缀做兼容，iOS Safari 与部分受限 WebView 不支持会静默跳过；不要依赖其返回值。
 - 首页时钟变化的数字使用位移动画；页面隐藏时直接更新数字。
 - 无障碍要求：不要删除全局 `:focus-visible` 规则。
 - 首页使用 `<main>` + `.sr-only` 的 `<h1>`，文章列表区域使用 `<section>`；避免同一文档出现多个 `<main>`。
-- 首页雨景视频的加载、播放和渐变兜底见「首页雨景背景与排查」；不要恢复已移除的椋鸟背景或按时间段切换背景的旧说明。
+- 首页雨景视频的加载、播放和兜底（主题底色加噪点）见「首页雨景背景与排查」；不要恢复已移除的椋鸟背景、静态图/渐变兜底或按时间段切换背景的旧说明。
 - 主题切换使用 `document.startViewTransition` + `html.theme-transitioning`；不支持或用户偏好减少动画时回退为直接切换。`--theme-x` / `--theme-y` 是圆形扩散的圆心，不要删除。
 - 首页文章面板生成文章卡片，`#post-list.animate-in` 只用于首次加载和翻页；筛选输入时不要加该 class，否则每输入一个字符都会重播动画。
 - UI 文案统一走 `res/js/i18n.js`：静态文案用 `data-i18n*` 属性，动态文案用 `t()`。不要在 JS 里直接写死中文界面文案，也不要在 HTML 里写死后用 JS 覆盖。

@@ -92,8 +92,6 @@ body {
     pointer-events: none;
 }
 
-.background-placeholder,
-.background-fallback,
 #rain-background {
     position: fixed;
     inset: 0;
@@ -101,21 +99,6 @@ body {
     height: 100%;
     z-index: 0;
     pointer-events: none;
-}
-
-.background-placeholder {
-    background: center / cover no-repeat url('../img/rain-small.jpg'), linear-gradient(to bottom, rgb(226, 184, 160) 0%, rgb(222, 142, 140) 44.4%, rgb(170, 124, 162) 74%, rgb(28, 18, 30) 74%);
-    image-rendering: pixelated;
-}
-
-.background-fallback {
-    background: center / cover no-repeat url('../img/rain.jpg'), linear-gradient(to bottom, rgb(226, 184, 160) 0%, rgb(222, 142, 140) 44.4%, rgb(170, 124, 162) 74%, rgb(28, 18, 30) 74%);
-    opacity: 0;
-    transition: opacity 0.6s ease;
-}
-
-.background-fallback.is-loaded {
-    opacity: 1;
 }
 
 #rain-background {

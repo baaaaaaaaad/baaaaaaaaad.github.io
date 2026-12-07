@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'static-v58';
+const STATIC_CACHE = 'static-v59';
 const DYNAMIC_CACHE = 'dynamic-v3';
 const DYNAMIC_MAX_ENTRIES = 200;
 
@@ -21,8 +21,6 @@ const STATIC_ASSETS = [
   'res/js/vendor/purify.min.js',
   'res/lang/zh.json',
   'res/lang/en.json',
-  'res/img/rain.jpg',
-  'res/img/rain-small.jpg',
   'res/icon/rainbow.png',
   'res/icon/bing-color.svg',
   'res/icon/baidu-color.svg',

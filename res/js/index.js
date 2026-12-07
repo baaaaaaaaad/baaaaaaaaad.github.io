@@ -7,13 +7,6 @@ import { initI18n, t, getLocale } from './i18n.js';
 
 await initI18n();
 
-// 完整背景图加载完成后淡入，避免先看到像素占位/渐变
-function revealBackground() {
-  document.querySelector('.background-fallback')?.classList.add('is-loaded');
-}
-if (document.readyState === 'complete') revealBackground();
-else window.addEventListener('load', revealBackground, { once: true });
-
 const rainAudio = document.querySelector('#rain-audio');
 const rainAudioToggle = document.querySelector('#rain-audio-toggle');
 if (rainAudio && rainAudioToggle) {
