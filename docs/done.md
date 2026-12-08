@@ -4,6 +4,7 @@
 
 ## 扩展与优化
 
+- [x] 优化日期、今日进度和时间之间的间距（2026-12-08）：改为时钟 → 日期 → 今日进度条的顺序，.date-block 的 gap 从 12px 缩到 8px，信息层级更自然。
 - [x] **Service Worker 离线缓存**：已实现根目录 `sw.js` + `res/js/sw-register.js` 全站共同注册。静态资源 cache-first，导航请求与 Gist API network-first；每次部署改 cache 名 `static-vN` 触发更新。
 - [x] **本地 vendor 依赖**：已下载 UMD 构建到 `res/js/vendor/marked.min.js` + `purify.min.js`，`post.html` 改本地路径，`post.js` 保留 `typeof` 守卫。
 - [x] **重构：管理面板移除文章表格，编辑/删除移入文章列表（配置 PAT 时显示），草稿开关 + 编辑跳转**（2026-11-26）。
