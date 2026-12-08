@@ -1719,6 +1719,27 @@ body.post-page #navigation a {
     pointer-events: none;
     z-index: 100;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    max-width: min(90vw, 560px);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+:is(body.admin-page, #admin-page) #toast[data-type="success"] {
+    background: #1f7a3d;
+    color: #fff;
+}
+
+:is(body.admin-page, #admin-page) #toast[data-type="error"] {
+    background: #b3261e;
+    color: #fff;
+}
+
+:is(body.admin-page, #admin-page) #toast[data-type="success"]::before {
+    content: "✅ ";
+}
+
+:is(body.admin-page, #admin-page) #toast[data-type="error"]::before {
+    content: "❌ ";
 }
 
 #article-page #list-toast {

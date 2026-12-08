@@ -15,31 +15,40 @@ function $(s) { return document.querySelector(s); }
 let editingFilename = null;
 let adminToastKey = null;
 let adminToastParams = {};
+let adminToastType = 'info';
+let toastTimer = null;
+let saving = false;
 let syncPatState = () => {};
 let editingHintKey = null;
 
 /** 简单的消息提示 */
-function toast(msg) {
-  toastKey(null, { message: msg });
+function toast(msg, type = 'info') {
+  toastKey(null, { message: msg }, type);
 }
 
-function toastKey(key, params = {}) {
+function toastKey(key, params = {}, type = 'info') {
   adminToastKey = key;
   adminToastParams = params;
+  adminToastType = type;
   const toastEl = $('#toast');
-  if (toastEl) {
-    toastEl.textContent = key ? t(key, params) : params.message || '';
-    toastEl.style.opacity = 1;
-    setTimeout(() => toastEl.style.opacity = 0, 2000);
-  } else {
-    console.log(key ? t(key, params) : params.message || '');
+  const text = key ? t(key, params) : params.message || '';
+  if (!toastEl) {
+    console.log(text);
+    return;
   }
+  toastEl.dataset.type = type;
+  toastEl.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+  // 先清空再写入，确保相同文案也会被 aria-live 重新播报
+  toastEl.textContent = '';
+  setTimeout(() => { toastEl.textContent = text; }, 0);
+  toastEl.style.opacity = 1;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.opacity = 0; }, 2000);
 }
 
-/** 保证已配置 PAT，否则抛错提醒用户先配置 */
-function requirePAT() {
-  const pat = localStorage.getItem('gh_pat');
-  if (!pat) throw new Error(t('admin.patRequired'));
+/** 是否已配置 PAT */
+function hasPAT() {
+  return Boolean(localStorage.getItem('gh_pat'));
 }
 
 /** 从表单读取当前输入，生成文章元数据与正文 */
@@ -94,6 +103,17 @@ function setForm(meta, editingFilename = null) {
   }
 }
 
+/** 保存期间禁用按钮并显示加载图标，避免重复提交 */
+function setSavingUi(active) {
+  const btn = $('#save-bottom');
+  if (!btn) return;
+  btn.disabled = active;
+  btn.textContent = active ? '⏳' : '💾';
+  const label = active ? t('admin.saving') : t('admin.save');
+  btn.setAttribute('aria-label', label);
+  btn.title = label;
+}
+
 /**
  * 保存（新建或更新）：
  * - 新建：生成永久 ID，以当前 UTC 日期 + ID 命名文件
@@ -101,87 +121,99 @@ function setForm(meta, editingFilename = null) {
  * - 两者都会：写入 .md + 更新 index.json
  */
 async function upsert(isUpdate, oldFilename) {
-  requirePAT();
-  const now = Util.nowISO();
+  if (saving) return;
+  if (!hasPAT()) {
+    toastKey('admin.patRequired', {}, 'error');
+    return;
+  }
   const meta = readForm();
-
   if (!meta.title) {
-    toastKey('admin.titleRequired');
+    toastKey('admin.titleRequired', {}, 'error');
     return;
   }
 
-  // 读取最新索引，用于 ID 查重、旧文章 slug 查重及保留 created_at
-  const index = await Gist.getIndex();
-  const posts = index.posts || [];
+  saving = true;
+  setSavingUi(true);
+  try {
+    const now = Util.nowISO();
+    // 读取最新索引，用于 ID 查重、旧文章 slug 查重及保留 created_at
+    const index = await Gist.getIndex();
+    const posts = index.posts || [];
 
-  // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
-  const existing = isUpdate ? posts.find(p => p.filename === oldFilename) : null;
-  if (isUpdate && !existing) {
-    toastKey('admin.articleMissing');
-    return;
-  }
-  if (isUpdate && !existing.id) {
-    if (!meta.slug) {
-      toastKey('admin.oldSlugRequired');
+    // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
+    const existing = isUpdate ? posts.find(p => p.filename === oldFilename) : null;
+    if (isUpdate && !existing) {
+      toastKey('admin.articleMissing', {}, 'error');
       return;
     }
-    const slugConflict = posts.some(p =>
-      !p.id && p.filename !== oldFilename && p.slug === meta.slug
-    );
-    if (slugConflict) {
-      toastKey('admin.slugConflict', { slug: meta.slug });
-      return;
-    }
-  }
-
-  let id = existing?.id;
-  if (!isUpdate) {
-    // 时间戳 ID 仅在极短间隔内连存时可能冲突，冲突时由 newPostId 顺延 1ms；
-    // 同时检查 ID 与将创建的文件名，避免历史数据撞名。
-    id = Util.newPostId(candidate =>
-      posts.some(p => p.id === candidate || p.filename === Util.buildFilename(now, candidate))
-    );
-  }
-  const filename = existing?.filename || Util.buildFilename(now, id);
-  const createdAt = existing?.created_at || now;
-
-  // 索引只存元数据，正文 body 仅写入 .md 文件
-  const metaForIndex = {
-    ...(id ? { id } : {}),
-    title: meta.title,
-    summary: meta.summary,
-    tags: meta.tags,
-    status: meta.status,
-    slug: meta.slug
-  };
-
-  // 组装 Front Matter + 正文
-  const markdown = Util.buildFrontMatter({ ...meta, ...(id ? { id } : {}), created_at: createdAt, updated_at: now });
-
-  // 复用刚取的最新索引，避免 upsertPost 再读一次
-  await Gist.upsertPost({
-    filename,
-    markdown,
-    index,
-    indexUpdater(currentIndex) {
-      const list = currentIndex.posts || [];
-      const existsIdx = list.findIndex(p => p.filename === filename);
-      if (existsIdx >= 0) {
-        // 更新：保留 created_at，更新其他字段与 updated_at
-        list[existsIdx] = { ...list[existsIdx], ...metaForIndex, filename, updated_at: now };
-      } else {
-        // 新建：追加一条
-        list.push({ ...metaForIndex, filename, created_at: createdAt, updated_at: now });
+    if (isUpdate && !existing.id) {
+      if (!meta.slug) {
+        toastKey('admin.oldSlugRequired', {}, 'error');
+        return;
       }
-      // 正文只存于 .md 文件：移除索引条目中的 body，并顺带清理历史冗余
-      currentIndex.posts = list.map(({ body, ...rest }) => rest);
-      return currentIndex;
+      const slugConflict = posts.some(p =>
+        !p.id && p.filename !== oldFilename && p.slug === meta.slug
+      );
+      if (slugConflict) {
+        toastKey('admin.slugConflict', { slug: meta.slug }, 'error');
+        return;
+      }
     }
-  });
 
-  document.dispatchEvent(new Event('admin-posts-changed'));
-  editingFilename = filename;
-  toastKey('admin.saved');
+    let id = existing?.id;
+    if (!isUpdate) {
+      // 时间戳 ID 仅在极短间隔内连存时可能冲突，冲突时由 newPostId 顺延 1ms；
+      // 同时检查 ID 与将创建的文件名，避免历史数据撞名。
+      id = Util.newPostId(candidate =>
+        posts.some(p => p.id === candidate || p.filename === Util.buildFilename(now, candidate))
+      );
+    }
+    const filename = existing?.filename || Util.buildFilename(now, id);
+    const createdAt = existing?.created_at || now;
+
+    // 索引只存元数据，正文 body 仅写入 .md 文件
+    const metaForIndex = {
+      ...(id ? { id } : {}),
+      title: meta.title,
+      summary: meta.summary,
+      tags: meta.tags,
+      status: meta.status,
+      slug: meta.slug
+    };
+
+    // 组装 Front Matter + 正文
+    const markdown = Util.buildFrontMatter({ ...meta, ...(id ? { id } : {}), created_at: createdAt, updated_at: now });
+
+    // 复用刚取的最新索引，避免 upsertPost 再读一次
+    await Gist.upsertPost({
+      filename,
+      markdown,
+      index,
+      indexUpdater(currentIndex) {
+        const list = currentIndex.posts || [];
+        const existsIdx = list.findIndex(p => p.filename === filename);
+        if (existsIdx >= 0) {
+          // 更新：保留 created_at，更新其他字段与 updated_at
+          list[existsIdx] = { ...list[existsIdx], ...metaForIndex, filename, updated_at: now };
+        } else {
+          // 新建：追加一条
+          list.push({ ...metaForIndex, filename, created_at: createdAt, updated_at: now });
+        }
+        // 正文只存于 .md 文件：移除索引条目中的 body，并顺带清理历史冗余
+        currentIndex.posts = list.map(({ body, ...rest }) => rest);
+        return currentIndex;
+      }
+    });
+
+    document.dispatchEvent(new Event('admin-posts-changed'));
+    editingFilename = filename;
+    toastKey('admin.saved', {}, 'success');
+  } catch (error) {
+    toastKey('admin.saveFailed', { message: error.message || '' }, 'error');
+  } finally {
+    saving = false;
+    setSavingUi(false);
+  }
 }
 
 /** 绑定工具栏与编辑器：保存/清除 PAT、新建空白表单、保存按钮 */
@@ -189,7 +221,6 @@ function bindToolbar() {
   const patSaveBtn = $('#pat-save');
   const patClearBtn = $('#pat-clear');
   const newBtn = $('#new');
-  const saveBtn = $('#save');
   const patInput = $('#pat');
   const patToggle = $('#pat-toggle');
   const patMeta = document.querySelector('header .meta');
@@ -219,9 +250,9 @@ function bindToolbar() {
   if (patSaveBtn && patInput) {
     patSaveBtn.addEventListener('click', () => {
       const v = patInput.value.trim();
-      if (!v) { alert(t('admin.inputPat')); return; }
+      if (!v) { toastKey('admin.inputPat', {}, 'error'); return; }
       localStorage.setItem('gh_pat', v);
-      toastKey('admin.patSaved');
+      toastKey('admin.patSaved', {}, 'success');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -231,7 +262,7 @@ function bindToolbar() {
     patClearBtn.addEventListener('click', () => {
       if (!confirm(t('admin.confirmClearPat'))) return;
       localStorage.removeItem('gh_pat');
-      toastKey('admin.patCleared');
+      toastKey('admin.patCleared', {}, 'success');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
@@ -263,9 +294,6 @@ function bindToolbar() {
     });
   }
 
-  if (saveBtn) {
-    saveBtn.addEventListener('click', () => upsert(Boolean(editingFilename), editingFilename));
-  }
   const saveBottomBtn = $('#save-bottom');
   if (saveBottomBtn) {
     saveBottomBtn.addEventListener('click', () => upsert(Boolean(editingFilename), editingFilename));
@@ -277,11 +305,12 @@ let initialized = false;
 
 document.addEventListener('language-change', () => {
   syncPatState();
+  if (saving) setSavingUi(true);
   if (editingFilename && editingHintKey) {
     const hintEl = $('#slug-hint');
     if (hintEl) hintEl.textContent = t(editingHintKey, { filename: editingFilename });
   }
-  if (adminToastKey) toastKey(adminToastKey, adminToastParams);
+  if (adminToastKey) toastKey(adminToastKey, adminToastParams, adminToastType);
 });
 
 export async function initAdmin() {

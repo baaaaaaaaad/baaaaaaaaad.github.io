@@ -97,13 +97,13 @@
                 <div class="admin-panel-heading"><div><h2 id="pat-heading" data-i18n="admin.credentials">凭据设置</h2><p class="meta" data-i18n="admin.patLocalNote">PAT 保存在当前浏览器，请仅授予 gist 权限</p></div></div>
                 <div class="controls pat-controls">
                     <div class="pat-input-wrapper"><input id="pat" type="password" aria-label="Personal Access Token" placeholder="输入 PAT（仅 gist 权限）" autocomplete="off" spellcheck="false" data-i18n-placeholder="admin.patPlaceholder"><button id="pat-toggle" class="pat-toggle" type="button" aria-label="显示 PAT" title="显示 PAT" data-i18n-aria-label="admin.showPat" data-i18n-title="admin.showPat">👁</button></div>
-                    <button id="pat-save" type="button" aria-label="保存到本地" title="保存到本地" data-i18n-aria-label="admin.saveToLocal" data-i18n-title="admin.saveToLocal">💾</button><button id="pat-clear" type="button" aria-label="清除" title="清除" data-i18n-aria-label="admin.clear" data-i18n-title="admin.clear">❌</button>
+                    <button id="pat-save" type="button" aria-label="保存 PAT 到本地" title="保存 PAT 到本地" data-i18n-aria-label="admin.saveToLocal" data-i18n-title="admin.saveToLocal">💾</button><button id="pat-clear" type="button" aria-label="清除" title="清除" data-i18n-aria-label="admin.clear" data-i18n-title="admin.clear">❌</button>
                 </div>
             </section>
         </header>
         <div class="admin-content">
             <section class="admin-panel" aria-labelledby="editor-heading">
-                <div class="admin-panel-heading"><h2 id="editor-heading" data-i18n="admin.editorHeading">新建/编辑文章</h2><button id="save" class="admin-primary" type="button" aria-label="保存" title="保存" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button><button id="new" type="button" aria-label="新建" title="新建" data-i18n-aria-label="admin.new" data-i18n-title="admin.new">📄</button></div>
+                <div class="admin-panel-heading"><h2 id="editor-heading" data-i18n="admin.editorHeading">新建/编辑文章</h2><button id="new" type="button" aria-label="新建文章" title="新建文章" data-i18n-aria-label="admin.new" data-i18n-title="admin.new">📄</button></div>
                 <div class="admin-form-grid">
                     <label><span data-i18n="admin.title">标题</span><input id="title" type="text"></label>
                     <label class="admin-slug"><span data-i18n="admin.slug">Slug（仅链接描述）</span><input id="slug" type="text" placeholder="留空自动从标题生成" data-i18n-placeholder="admin.slugPlaceholder"><span class="admin-form-hint" id="slug-hint"></span></label>
@@ -111,11 +111,11 @@
                     <label><span data-i18n="admin.status">状态</span><select id="status"><option value="published">published</option><option value="draft">draft</option></select></label>
                     <label class="admin-col-span"><span data-i18n="admin.summary">摘要</span><input id="summary" type="text"></label>
                     <label class="admin-col-span"><span data-i18n="admin.body">正文（Markdown）</span><textarea id="body" rows="16"></textarea></label>
-                    <div class="admin-form-actions admin-col-span"><button id="save-bottom" class="admin-primary" type="button" aria-label="保存" title="保存" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button></div>
+                    <div class="admin-form-actions admin-col-span"><button id="save-bottom" class="admin-primary" type="button" aria-label="保存文章" title="保存文章" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button></div>
                 </div>
             </section>
         </div>
-        <div id="toast" role="status" aria-live="polite"></div>
+        <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
     </div>
     <script type="module" src="res/js/index.js"></script>
