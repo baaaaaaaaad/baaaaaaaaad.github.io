@@ -673,7 +673,11 @@ html.theme-transitioning body * {
 
 .slide-stage>#admin-page {
     transform: translateX(100%);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     background: rgba(26, 26, 26, 0.82);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -697,7 +701,12 @@ html.theme-transitioning body * {
 }
 
 #admin-page .admin-content {
-    padding-bottom: 60px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
 #admin-page .admin-header>h2 {
@@ -1604,9 +1613,35 @@ body.post-page #navigation a {
     gap: 18px;
 }
 
+#admin-page .admin-content>.admin-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#admin-page .admin-form-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+}
+
+#admin-page .admin-body-field {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#admin-page .admin-body-field textarea {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+}
+
 @media (max-width: 768px) {
     :is(body.admin-page, #admin-page) .admin-form-grid {
         grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, auto) minmax(120px, 1fr) auto;
     }
 }
 
