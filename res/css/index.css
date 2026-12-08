@@ -1442,8 +1442,8 @@ body.post-page #navigation a {
 }
 
 :is(body.admin-page, #admin-page) .admin-panel {
-    margin-bottom: 20px;
-    padding: clamp(18px, 3vw, 28px);
+    margin-bottom: 12px;
+    padding: clamp(14px, 2.5vw, 20px);
     border: 1px solid var(--border-color);
     border-radius: 14px;
     background: var(--card-bg);
@@ -1455,12 +1455,14 @@ body.post-page #navigation a {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 :is(body.admin-page, #admin-page) .admin-panel h2 {
     margin: 0;
     font-size: 1rem;
+    color: var(--secondary-text);
+    font-weight: 600;
 }
 
 :is(body.admin-page, #admin-page) .meta,
@@ -1722,13 +1724,44 @@ body.post-page #navigation a {
     position: relative;
     display: inline-flex;
     align-items: center;
-    min-width: 240px;
+    min-width: 0;
+    flex: 1 1 auto;
 }
 
 :is(body.admin-page, #admin-page) .pat-input-wrapper input {
     width: 100%;
     min-width: unset;
+    padding-top: 20px;
+    padding-bottom: 8px;
     padding-right: 36px;
+}
+
+/* PAT 输入框使用浮动标签，聚焦或有内容时标签上浮 */
+:is(body.admin-page, #admin-page) .pat-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+:is(body.admin-page, #admin-page) .pat-field .admin-field-label {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: var(--secondary-text);
+    font-size: 0.9rem;
+    line-height: 1;
+    pointer-events: none;
+    transition: top 0.16s ease, font-size 0.16s ease, color 0.16s ease;
+    z-index: 1;
+}
+
+:is(body.admin-page, #admin-page) .pat-field:focus-within .admin-field-label,
+:is(body.admin-page, #admin-page) .pat-field.is-filled .admin-field-label {
+    top: 6px;
+    transform: none;
+    font-size: 0.7rem;
+    color: var(--accent-color);
 }
 
 :is(body.admin-page, #admin-page) .pat-input-wrapper input:disabled {

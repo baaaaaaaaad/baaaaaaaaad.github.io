@@ -233,7 +233,6 @@ async function upsert(isUpdate, oldFilename) {
 
 /** 绑定工具栏与编辑器：保存/清除 PAT、新建空白表单、保存按钮 */
 function bindToolbar() {
-  const patSaveBtn = $('#pat-save');
   const patClearBtn = $('#pat-clear');
   const clearFormBtn = $('#clear-form');
   const patInput = $('#pat');
@@ -249,25 +248,29 @@ function bindToolbar() {
     if (patToggle) {
       patToggle.style.display = hasPat ? 'none' : '';
     }
-    if (patSaveBtn) {
-      patSaveBtn.disabled = hasPat || !patInput?.value.trim();
+    if (patInput?.closest('.admin-field')) {
+      const field = patInput.closest('.admin-field');
+      const filled = patInput.value !== '';
+      field.classList.toggle('is-filled', filled);
     }
   };
 
-  if (patInput) patInput.addEventListener('input', syncPatState);
-
-  syncPatState();
-
-  if (patSaveBtn && patInput) {
-    patSaveBtn.addEventListener('click', () => {
+  if (patInput) {
+    patInput.addEventListener('input', syncPatState);
+    // 失焦自动保存：仅当值非空且与已存值不同时写入
+    patInput.addEventListener('blur', () => {
       const v = patInput.value.trim();
-      if (!v) { toastKey('admin.inputPat', {}, 'error'); return; }
+      const stored = localStorage.getItem('gh_pat');
+      if (!v) return;
+      if (v === stored) return;
       localStorage.setItem('gh_pat', v);
       toastKey('admin.patSaved', {}, 'success');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
     });
   }
+
+  syncPatState();
 
   if (patClearBtn && patInput) {
     patClearBtn.addEventListener('click', () => {
