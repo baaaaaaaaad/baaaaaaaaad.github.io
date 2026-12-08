@@ -107,7 +107,7 @@
     "summary": "摘要",
     "body": "正文（Markdown）",
     "save": "保存文章",
-    "new": "新建文章",
+    "clearForm": "清空表单",
     "saving": "保存中…",
     "saveFailed": "保存失败：{message}",
     "patRequired": "未设置 PAT。请先在凭据设置中输入（仅勾选 gist 权限）。",
@@ -120,7 +120,7 @@
     "patSaved": "PAT 已保存到本地",
     "confirmClearPat": "确定清除本地保存的 PAT？清除后无法写入 Gist。",
     "patCleared": "已清除本地 PAT",
-    "confirmNew": "点击「新建」会清空当前表单，未保存的内容将丢失。确认继续？",
+    "confirmClearForm": "清空当前表单，未保存的内容将丢失。确认继续？",
     "hintNew": "文件名固定为 \"{filename}\"；文章 ID 不变，修改 slug 不会使旧链接失效。",
     "hintOld": "旧文章暂按 slug 定位；文件名固定为 \"{filename}\"，修改 slug 会使旧链接失效。"
   },

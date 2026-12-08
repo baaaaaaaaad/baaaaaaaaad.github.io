@@ -220,7 +220,7 @@ async function upsert(isUpdate, oldFilename) {
 function bindToolbar() {
   const patSaveBtn = $('#pat-save');
   const patClearBtn = $('#pat-clear');
-  const newBtn = $('#new');
+  const clearFormBtn = $('#clear-form');
   const patInput = $('#pat');
   const patToggle = $('#pat-toggle');
   const patMeta = document.querySelector('header .meta');
@@ -279,14 +279,14 @@ function bindToolbar() {
     });
   }
 
-  if (newBtn) {
-    newBtn.addEventListener('click', () => {
+  if (clearFormBtn) {
+    clearFormBtn.addEventListener('click', () => {
       const titleEl = $('#title');
       const bodyEl = $('#body');
       const hasContent = editingFilename ||
         (titleEl && titleEl.value.trim()) ||
         (bodyEl && bodyEl.value.trim());
-      if (hasContent && !confirm(t('admin.confirmNew'))) {
+      if (hasContent && !confirm(t('admin.confirmClearForm'))) {
         return;
       }
       editingFilename = null;

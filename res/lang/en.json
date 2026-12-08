@@ -107,7 +107,7 @@
     "summary": "Summary",
     "body": "Body (Markdown)",
     "save": "Save article",
-    "new": "New article",
+    "clearForm": "Clear form",
     "saving": "Saving...",
     "saveFailed": "Save failed: {message}",
     "patRequired": "PAT is not set. Enter it under Credentials first (gist scope only).",
@@ -120,7 +120,7 @@
     "patSaved": "PAT saved locally",
     "confirmClearPat": "Clear the locally saved PAT? You will no longer be able to write to Gist.",
     "patCleared": "Local PAT cleared",
-    "confirmNew": "Starting a new article will clear the current form. Continue?",
+    "confirmClearForm": "Clear the current form? Unsaved content will be lost.",
     "hintNew": "Filename is fixed as \"{filename}\". The article ID stays the same, so changing the slug does not break the link.",
     "hintOld": "Legacy articles are located by slug. Filename is fixed as \"{filename}\", so changing the slug will break the old link."
   },
