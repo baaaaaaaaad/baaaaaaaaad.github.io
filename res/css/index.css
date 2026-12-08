@@ -1772,6 +1772,14 @@ body.post-page #navigation a {
     opacity: 0.5;
     cursor: not-allowed;
     background: var(--bg-color);
+    caret-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+}
+
+:is(body.admin-page, #admin-page) .pat-input-wrapper:has(input:disabled) {
+    cursor: not-allowed;
 }
 
 :is(body.admin-page, #admin-page) .pat-input-wrapper input:disabled::placeholder {

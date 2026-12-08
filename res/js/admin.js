@@ -253,8 +253,17 @@ function bindToolbar() {
   syncPatState = () => {
     const hasPat = !!localStorage.getItem('gh_pat');
     if (patInput) {
-      patInput.disabled = hasPat;
       if (hasPat) patInput.value = '';
+      patInput.disabled = hasPat;
+      if (hasPat) {
+        // 已保存时彻底移除焦点与选区，避免浏览器残留 caret
+        if (patInput === document.activeElement) patInput.blur();
+        try {
+          patInput.setSelectionRange(0, 0);
+        } catch {
+          /* 某些浏览器不允许在 disabled 输入框上设置选区 */
+        }
+      }
       patInput.placeholder = hasPat ? t('admin.patSavedPlaceholder') : t('admin.patPlaceholder');
     }
     if (patToggle) {
@@ -268,12 +277,21 @@ function bindToolbar() {
     patInput.addEventListener('blur', () => {
       const v = patInput.value.trim();
       const stored = localStorage.getItem('gh_pat');
-      if (!v) return;
-      if (v === stored) return;
+      if (!v || v === stored) {
+        syncPatState();
+        return;
+      }
       localStorage.setItem('gh_pat', v);
       toastKey('admin.patSaved', {}, 'success');
       syncPatState();
       document.dispatchEvent(new Event('pat-changed'));
+    });
+    // 兜底：若已保存仍被聚焦，立即失焦（disabled 下通常不会触发）
+    patInput.addEventListener('focus', () => {
+      if (localStorage.getItem('gh_pat')) {
+        patInput.blur();
+        syncPatState();
+      }
     });
   }
 
