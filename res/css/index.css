@@ -1276,12 +1276,14 @@ html:has(body.posts-page) {
     }
 
     :is(body.admin-page, #admin-page) .pat-controls {
-        flex-direction: column;
+        flex-direction: row;
         align-items: stretch;
+        gap: 8px;
     }
 
     :is(body.admin-page, #admin-page) .pat-input-wrapper {
         min-width: unset;
+        flex: 1 1 180px;
     }
 
 }
@@ -1453,12 +1455,12 @@ body.post-page #navigation a {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 :is(body.admin-page, #admin-page) .admin-panel h2 {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1rem;
 }
 
 :is(body.admin-page, #admin-page) .meta,
@@ -1650,7 +1652,8 @@ body.post-page #navigation a {
 :is(body.admin-page, #admin-page) .admin-form-actions {
     grid-column: 1 / -1;
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
 }
 
 :is(body.admin-page, #admin-page) .table {

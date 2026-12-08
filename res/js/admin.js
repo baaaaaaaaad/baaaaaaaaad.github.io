@@ -238,7 +238,6 @@ function bindToolbar() {
   const clearFormBtn = $('#clear-form');
   const patInput = $('#pat');
   const patToggle = $('#pat-toggle');
-  const patMeta = document.querySelector('header .meta');
 
   syncPatState = () => {
     const hasPat = !!localStorage.getItem('gh_pat');
@@ -249,9 +248,6 @@ function bindToolbar() {
     }
     if (patToggle) {
       patToggle.style.display = hasPat ? 'none' : '';
-    }
-    if (patMeta) {
-      patMeta.textContent = hasPat ? t('admin.patMetaHasPat') : t('admin.patMetaNoPat');
     }
     if (patSaveBtn) {
       patSaveBtn.disabled = hasPat || !patInput?.value.trim();

@@ -94,16 +94,16 @@
     <header class="admin-header">
         <h2 data-i18n="admin.heading">管理 Gist 中的文章与发布状态</h2>
             <section class="admin-panel" aria-labelledby="pat-heading">
-                <div class="admin-panel-heading"><div><h2 id="pat-heading" data-i18n="admin.credentials">凭据设置</h2><p class="meta" data-i18n="admin.patLocalNote">PAT 保存在当前浏览器，请仅授予 gist 权限</p></div></div>
+                <div class="admin-panel-heading"><h2 id="pat-heading" data-i18n="admin.credentials">凭据设置</h2></div>
                 <div class="controls pat-controls">
                     <div class="pat-input-wrapper"><input id="pat" type="password" aria-label="Personal Access Token" placeholder="输入 PAT（仅 gist 权限）" autocomplete="off" spellcheck="false" data-i18n-placeholder="admin.patPlaceholder"><button id="pat-toggle" class="pat-toggle" type="button" aria-label="显示 PAT" title="显示 PAT" data-i18n-aria-label="admin.showPat" data-i18n-title="admin.showPat">👁</button></div>
-                    <button id="pat-save" type="button" aria-label="保存 PAT 到本地" title="保存 PAT 到本地" data-i18n-aria-label="admin.saveToLocal" data-i18n-title="admin.saveToLocal">💾</button><button id="pat-clear" type="button" aria-label="清除" title="清除" data-i18n-aria-label="admin.clear" data-i18n-title="admin.clear">❌</button>
+                    <button id="pat-clear" type="button" aria-label="清除" title="清除" data-i18n-aria-label="admin.clear" data-i18n-title="admin.clear">❌</button><button id="pat-save" type="button" aria-label="保存 PAT 到本地" title="保存 PAT 到本地" data-i18n-aria-label="admin.saveToLocal" data-i18n-title="admin.saveToLocal">💾</button>
                 </div>
             </section>
         </header>
         <div class="admin-content">
             <section class="admin-panel" aria-labelledby="editor-heading">
-                <div class="admin-panel-heading"><h2 id="editor-heading" data-i18n="admin.editorHeading">新建/编辑文章</h2><button id="clear-form" type="button" aria-label="清空表单" title="清空表单" data-i18n-aria-label="admin.clearForm" data-i18n-title="admin.clearForm">🧹</button></div>
+                <div class="admin-panel-heading"><h2 id="editor-heading" data-i18n="admin.editorHeading">新建/编辑文章</h2></div>
                 <div class="admin-form-grid">
                     <label class="admin-field"><span class="admin-field-label" data-i18n="admin.title">标题</span><input id="title" type="text"></label>
                     <label class="admin-field admin-slug"><span class="admin-field-label" data-i18n="admin.slug">Slug（仅链接描述）</span><input id="slug" type="text"><span class="admin-form-hint" id="slug-hint"></span></label>
@@ -111,7 +111,7 @@
                     <label class="admin-field"><span class="admin-field-label" data-i18n="admin.status">状态</span><select id="status"><option value="published">published</option><option value="draft">draft</option></select></label>
                     <label class="admin-field admin-col-span"><span class="admin-field-label" data-i18n="admin.summary">摘要</span><input id="summary" type="text"></label>
                     <label class="admin-field admin-col-span"><span class="admin-field-label" data-i18n="admin.body">正文（Markdown）</span><textarea id="body" rows="16"></textarea></label>
-                    <div class="admin-form-actions admin-col-span"><button id="save-bottom" class="admin-primary" type="button" aria-label="保存文章" title="保存文章" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button></div>
+                    <div class="admin-form-actions admin-col-span"><button id="clear-form" type="button" aria-label="清空表单" title="清空表单" data-i18n-aria-label="admin.clearForm" data-i18n-title="admin.clearForm">🧹</button><button id="save-bottom" class="admin-primary" type="button" aria-label="保存文章" title="保存文章" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button></div>
                 </div>
             </section>
         </div>
