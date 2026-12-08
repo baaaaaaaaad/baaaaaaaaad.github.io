@@ -3,7 +3,7 @@
 > 从待办文档迁移的已完成、已关闭事项；未完成项仍保留在原文件。近期工作按日期记录。
 
 ## 扩展与优化
-
+- [x] 优化全屏时放大时间，缩小今日进度和日期（2026-12-08）：新增 `html:fullscreen` / `html:-webkit-full-screen` 规则，全屏时时钟放大、日期与今日进度缩小，并同步放大 `#main-page` 中央暗角。
 - [x] 优化日期、今日进度和时间之间的间距（2026-12-08）：改为时钟 → 日期 → 今日进度条的顺序，.date-block 的 gap 从 12px 缩到 8px，信息层级更自然。
 - [x] **Service Worker 离线缓存**：已实现根目录 `sw.js` + `res/js/sw-register.js` 全站共同注册。静态资源 cache-first，导航请求与 Gist API network-first；每次部署改 cache 名 `static-vN` 触发更新。
 - [x] **本地 vendor 依赖**：已下载 UMD 构建到 `res/js/vendor/marked.min.js` + `purify.min.js`，`post.html` 改本地路径，`post.js` 保留 `typeof` 守卫。

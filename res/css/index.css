@@ -487,6 +487,58 @@ body.dark-mode .day-progress-fill {
     background: rgba(255, 255, 255, 0.4);
 }
 
+/* 全屏：放大时间，弱化日期与今日进度 */
+html:fullscreen .clock {
+    font-size: clamp(4rem, 20vw, 14rem);
+}
+
+html:fullscreen .date {
+    font-size: clamp(0.85rem, 2.5vw, 1.3rem);
+    letter-spacing: 0.5px;
+}
+
+html:fullscreen .date-block {
+    gap: 6px;
+}
+
+html:fullscreen .day-progress {
+    width: min(240px, 40vw);
+}
+
+html:fullscreen .day-progress-text {
+    font-size: 0.65rem;
+}
+
+html:fullscreen #main-page {
+    background: radial-gradient(ellipse min(60vw, 720px) 300px at center, rgba(0, 0, 0, 0.68), transparent 100%);
+}
+
+/* 旧版 WebKit 全屏前缀 */
+html:-webkit-full-screen .clock {
+    font-size: clamp(4rem, 20vw, 14rem);
+}
+
+html:-webkit-full-screen .date {
+    font-size: clamp(0.85rem, 2.5vw, 1.3rem);
+    letter-spacing: 0.5px;
+}
+
+html:-webkit-full-screen .date-block {
+    gap: 6px;
+}
+
+html:-webkit-full-screen .day-progress {
+    width: min(240px, 40vw);
+}
+
+html:-webkit-full-screen .day-progress-text {
+    font-size: 0.65rem;
+}
+
+html:-webkit-full-screen #main-page {
+    background: radial-gradient(ellipse min(60vw, 720px) 300px at center, rgba(0, 0, 0, 0.68), transparent 100%);
+}
+
 /* 页面切换动画 */
 @keyframes fadeIn {
     from {
@@ -1189,10 +1241,6 @@ html:has(body.posts-page) {
 
     #q {
         min-width: auto;
-    }
-
-    .date-block {
-        gap: 9px;
     }
 
     .day-progress {
