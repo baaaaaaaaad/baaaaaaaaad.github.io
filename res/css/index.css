@@ -510,7 +510,26 @@ html:fullscreen .day-progress-text {
 }
 
 html:fullscreen #main-page {
+    display: grid;
+    grid-template-columns: max-content;
+    align-content: center;
+    justify-content: center;
+    justify-items: stretch;
     background: radial-gradient(ellipse min(60vw, 720px) 300px at center, rgba(0, 0, 0, 0.68), transparent 100%);
+}
+
+html:fullscreen .date-block {
+    align-items: flex-end;
+}
+
+html:fullscreen .date {
+    width: 100%;
+    text-align: right;
+}
+
+html:fullscreen .day-progress {
+    width: 100%;
+    max-width: min(240px, 40vw);
 }
 
 /* 旧版 WebKit 全屏前缀 */
@@ -536,7 +555,26 @@ html:-webkit-full-screen .day-progress-text {
 }
 
 html:-webkit-full-screen #main-page {
+    display: grid;
+    grid-template-columns: max-content;
+    align-content: center;
+    justify-content: center;
+    justify-items: stretch;
     background: radial-gradient(ellipse min(60vw, 720px) 300px at center, rgba(0, 0, 0, 0.68), transparent 100%);
+}
+
+html:-webkit-full-screen .date-block {
+    align-items: flex-end;
+}
+
+html:-webkit-full-screen .date {
+    width: 100%;
+    text-align: right;
+}
+
+html:-webkit-full-screen .day-progress {
+    width: 100%;
+    max-width: min(240px, 40vw);
 }
 
 /* 页面切换动画 */
