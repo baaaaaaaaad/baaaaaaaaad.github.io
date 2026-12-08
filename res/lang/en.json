@@ -87,7 +87,7 @@
   },
   "admin": {
     "page": "Article admin",
-    "credentials": "Credentials",
+    "credentials": "Credentials · PAT - gist scope",
     "patPlaceholder": "Enter PAT (gist scope only)",
     "patSavedPlaceholder": "Saved (clear to edit)",
     "showPat": "Show PAT",

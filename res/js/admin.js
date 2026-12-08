@@ -26,6 +26,16 @@ function syncAllFieldStates() {
   document.querySelectorAll('#admin-page .admin-field').forEach(syncFieldState);
 }
 
+function bindFieldStates() {
+  document.querySelectorAll('#admin-page .admin-field').forEach(field => {
+    const control = field.querySelector('input, select, textarea');
+    if (!control) return;
+    control.addEventListener('input', () => syncFieldState(field));
+    control.addEventListener('change', () => syncFieldState(field));
+    syncFieldState(field);
+  });
+}
+
 /** 当前正在编辑的文件名；为 null 时表示新建 */
 let editingFilename = null;
 let adminToastKey = null;
@@ -116,6 +126,8 @@ function setForm(meta, editingFilename = null) {
       hintEl.style.display = 'none';
     }
   }
+
+  syncAllFieldStates();
 }
 
 /** 保存期间禁用按钮并显示加载图标，避免重复提交 */
@@ -248,11 +260,6 @@ function bindToolbar() {
     if (patToggle) {
       patToggle.style.display = hasPat ? 'none' : '';
     }
-    if (patInput?.closest('.admin-field')) {
-      const field = patInput.closest('.admin-field');
-      const filled = patInput.value !== '';
-      field.classList.toggle('is-filled', filled);
-    }
   };
 
   if (patInput) {
@@ -331,6 +338,8 @@ document.addEventListener('language-change', () => {
 export async function initAdmin() {
   if (initialized) return;
   initialized = true;
+  syncAllFieldStates();
+  bindFieldStates();
   bindToolbar();
 }
 

@@ -1282,8 +1282,8 @@ html:has(body.posts-page) {
     }
 
     :is(body.admin-page, #admin-page) .pat-input-wrapper {
-        min-width: unset;
-        flex: 1 1 180px;
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
 }
@@ -1548,7 +1548,7 @@ body.post-page #navigation a {
     font-size: 0.9rem;
     line-height: 1;
     pointer-events: none;
-    transition: top 0.16s ease, font-size 0.16s ease, color 0.16s ease;
+    transition: top 0.2s ease, transform 0.2s ease, font-size 0.2s ease, color 0.2s ease;
     max-width: calc(100% - 24px);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1582,7 +1582,6 @@ body.post-page #navigation a {
 }
 
 /* 正文为多行文本框，标签贴顶显示 */
-:is(body.admin-page, #admin-page) .admin-field textarea + .admin-field-label,
 :is(body.admin-page, #admin-page) .admin-field:has(textarea) .admin-field-label {
     top: 10px;
     transform: none;
@@ -1728,41 +1727,11 @@ body.post-page #navigation a {
     flex: 1 1 auto;
 }
 
-:is(body.admin-page, #admin-page) .pat-input-wrapper input {
-    width: 100%;
-    min-width: unset;
-    padding-top: 20px;
-    padding-bottom: 8px;
-    padding-right: 36px;
-}
-
-/* PAT 输入框使用浮动标签，聚焦或有内容时标签上浮 */
-:is(body.admin-page, #admin-page) .pat-field {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-:is(body.admin-page, #admin-page) .pat-field .admin-field-label {
-    position: absolute;
-    top: 50%;
-    left: 12px;
-    transform: translateY(-50%);
-    color: var(--secondary-text);
-    font-size: 0.9rem;
-    line-height: 1;
-    pointer-events: none;
-    transition: top 0.16s ease, font-size 0.16s ease, color 0.16s ease;
-    z-index: 1;
-}
-
-:is(body.admin-page, #admin-page) .pat-field:focus-within .admin-field-label,
-:is(body.admin-page, #admin-page) .pat-field.is-filled .admin-field-label {
-    top: 6px;
-    transform: none;
-    font-size: 0.7rem;
-    color: var(--accent-color);
-}
+    :is(body.admin-page, #admin-page) .pat-input-wrapper input {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 36px 10px 12px;
+    }
 
 :is(body.admin-page, #admin-page) .pat-input-wrapper input:disabled {
     opacity: 0.5;

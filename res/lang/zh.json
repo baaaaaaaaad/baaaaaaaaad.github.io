@@ -87,7 +87,7 @@
   },
   "admin": {
     "page": "文章管理",
-    "credentials": "凭据设置",
+    "credentials": "凭据设置 · PAT - gist 权限",
     "patPlaceholder": "输入 PAT（仅 gist 权限）",
     "patSavedPlaceholder": "已保存（点击清除后可修改）",
     "showPat": "显示 PAT",
