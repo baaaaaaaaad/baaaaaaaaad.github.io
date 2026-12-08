@@ -11,6 +11,21 @@ await initI18n();
 /** DOM 快捷选择 */
 function $(s) { return document.querySelector(s); }
 
+/** 浮动标签：字段有内容时给 label 加 is-filled，标签上浮 */
+function syncFieldState(field) {
+  if (!field) return;
+  const control = field.querySelector('input, select, textarea');
+  const label = field.querySelector('.admin-field-label');
+  if (!control || !label) return;
+  const filled = control.value !== '' && control.value !== null;
+  field.classList.toggle('is-filled', filled);
+}
+
+/** 同步所有浮动标签字段的状态 */
+function syncAllFieldStates() {
+  document.querySelectorAll('#admin-page .admin-field').forEach(syncFieldState);
+}
+
 /** 当前正在编辑的文件名；为 null 时表示新建 */
 let editingFilename = null;
 let adminToastKey = null;
@@ -310,6 +325,7 @@ document.addEventListener('language-change', () => {
     const hintEl = $('#slug-hint');
     if (hintEl) hintEl.textContent = t(editingHintKey, { filename: editingFilename });
   }
+  syncAllFieldStates();
   if (adminToastKey) toastKey(adminToastKey, adminToastParams, adminToastType);
 });
 
