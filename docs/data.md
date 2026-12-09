@@ -1,14 +1,14 @@
 # 数据读写
 
-`res/js/gist.js` 是唯一的 Gist 访问层，导出 `Gist` 与 `Util`；`res/js/config.js` 是唯一配置来源。
+`res/js/gist.js` 是独立的 Gist 配置模块，基于 `Gist` 上的 `Util` 模块；`res/js/config.js` 是独立的配置文件。
 
-- `CONFIG.GIST_ID`：当前为真实 Gist ID。
-- `CONFIG.OWNER`：仅展示用，不参与鉴权。
-- `CONFIG.PAGE_SIZE`：列表分页大小，默认 10。
-- `USE_MOCK_DATA`（`res/js/gist.js` 顶部）：**当前为 `false`**，所有读写走真实 GitHub API。本地调试时临时改为 `true`，刷新后 Mock 内存会重置——如果线上保存刷新后没了，先检查是不是被改成 `true`。
-- 修改数据行为时，Mock 与真实 API 两条分支都要保持一致（`getGist/getIndex/getPostFile/upsertPost/deletePost`）。
+- `CONFIG.GIST_ID`：当前使用的 Gist ID。
+- `CONFIG.OWNER`：仓库所有者，非强制填写。
+- `CONFIG.PAGE_SIZE`：首页默认每页显示文章数量，默认 10。
+- `USE_MOCK_DATA`：位于 `res/js/gist.js` 顶部开关，当前为 `false`，所有读写走真实 GitHub API；本地调试可临时改为 `true`，读写会短路到内存 Mock 变量，刷新后丢失。
+- 添加新文章时，Mock 模式不会持久化到 GitHub API（`getGist/getIndex/getPostFile/upsertPost/deletePost`）。
 
-`index.json` 的结构：
+`index.json` 的结构如下：
 
 ```json
 {
@@ -16,7 +16,7 @@
   "site": { "title": "...", "description": "...", "author": "..." },
   "posts": [
     {
-      "id": "base36毫秒时间戳",
+      "id": "base36 编码的时间戳，如 20250101000000",
       "title": "...",
       "slug": "...",
       "filename": "YYYY-MM-DD--id.md",
@@ -32,12 +32,72 @@
 
 约定：
 
-- 列表默认只展示 `status === 'published'` 的文章，按 `created_at` 倒序；配置 PAT 后可通过「显示草稿」开关混排草稿。
-- Markdown 文件带 YAML Front Matter（冗余存储元数据），但 `index.json` 才是主数据源。
-- 新文章首次保存时生成并检查 `id`（毫秒时间戳 Base36，约 8 位；同一毫秒连存时顺延 1ms）；草稿也有 ID，后续编辑复用。历史文章的旧格式 ID（时间戳-随机后缀）继续有效，不做批量改写。跨标签页/多写入者的并发冲突仍需单独处理。`slug` 从标题生成默认值，可修改、可重复、可为空，仅供链接可读描述。
-- 新文章文件名由「UTC 日期 + ID」生成，更新时复用原文件名；文章按 `id` 查找，站内 URL 为 `post.html?id=...&slug=...`（slug 可省略），修改 slug 或标题不会使 ID 链接失效。Giscus 使用 `post:<id>` 关联。
-- 未迁移的旧文章仍保留原文件名、按原 slug 查找，旧文章 slug 仍须唯一；暂不加载评论。具体迁移方式另议。
-- 删除文章 = 在 Gist PATCH 请求中把该文件名设为 `null`，同时回写 `index.json`。
-- `slug` 生成规则见 `res/js/gist.js` 的 `Util.slugify`：小写、保留中英文数字、空白转 `-`；新文章 slug 无需唯一，只有旧文章仍需保持非空且唯一。
+- 列表默认显示 `status === 'published'` 的文章，按 `created_at` 降序排列；PAT 权限允许通过管理面板筛选不同状态。
+- Markdown 文件使用 YAML Front Matter 存储元数据，`index.json` 是元数据的汇总索引。
+- 新文章文件名格式为 `YYYY-MM-DD--id.md`，`id` 为基于当前时间生成的 Base36 编码（约 8 位），同一毫秒内创建多篇文章时会追加后缀；旧文章保留 `YYYY-MM-DD--slug.md` 格式。
+- 文章通过 `id` 唯一定位，URL 为 `post.html?id=...&slug=...`（slug 可选，仅用于可读性和兼容）。旧文章可用 `post.html?slug=...`。
+- 未迁移的旧文章若没有 `id` 字段，可通过 slug 定位；新旧文章可混合，通过 `filename` 字段关联实际 Gist 文件名。
+- `slug` 由 `res/js/gist.js` 的 `Util.slugify` 生成：转小写、去除特殊字符、空格替换为连字符。若未提供 slug，会从标题自动生成。
+- 删除文章 = 在 Gist PATCH 请求中将该 Markdown 文件内容设为 `null`，并从 `index.json` 的 `posts` 数组中移除对应条目。
 
-示例数据见 `sample-gist-files/`，仅参考，不会自动上传到 Gist。
+`sample-gist-files/` 目录下提供示例 `index.json` 和文章文件，仅供本地参考，无需手动上传到 Gist。
+
+## 文章文件命名约定
+
+- **新文章**：`YYYY-MM-DD--id.md`（`id` 为基于时间的 Base36 编码，如 `20250101000000`）
+- **旧文章**：保留 `YYYY-MM-DD--slug.md` 格式（如 `2025-01-01--hello-world.md`）
+- Markdown 文件必须包含 YAML Front Matter，格式如下：
+
+```markdown
+---
+title: 文章标题
+slug: 文章slug（用于旧格式 URL 兼容）
+tags: [标签1, 标签2]
+summary: 文章摘要
+status: published/draft
+created_at: ISO-8601 时间戳
+updated_at: ISO-8601 时间戳
+---
+
+文章正文内容（支持 Markdown 语法，可使用 highlight.js 代码高亮）
+```
+
+## 数据读写流程
+
+1. **读取**：浏览器匿名获取 `index.json` 与 Markdown 文件内容。
+2. **写入/更新**：需要 PAT（仅 `gist` 权限），通过 Gist API 更新 `index.json` 和对应的 Markdown 文件。
+3. **删除**：通过 Gist API 将 Markdown 文件内容设为 `null`，并从 `index.json` 的 `posts` 数组中移除。
+4. **语言切换**：UI 文案通过 `res/js/i18n.js` 管理，文章正文不翻译；支持 `?lang=zh|en` 参数和 `localStorage.lang` 记住用户偏好。
+
+## Gist 数据结构示例
+
+```json
+{
+  "version": 1,
+  "site": {
+    "title": "Blog For Navigation",
+    "description": "由 Gist 驱动的博客",
+    "author": "yourname"
+  },
+  "posts": [
+    {
+      "id": "20250101000000",
+      "title": "Hello, World",
+      "slug": "hello-world",
+      "filename": "2025-01-01--20250101000000.md",
+      "tags": ["intro", "welcome"],
+      "summary": "这是一篇绪言文章",
+      "status": "published",
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+## 常见问题
+
+- 新旧文章混合时，确保 `filename` 字段正确对应实际 Gist 文件名。
+- `slug` 用于向后兼容旧的 `post.html?slug=...` URL 格式。
+- `id`（Base36 时间戳）是文章的唯一标识符，用于 `post.html?id=...&slug=...` 格式。
+- 文章状态 `status` 仅 `published` 会在列表中显示，`draft` 状态仅在管理面板可见。
