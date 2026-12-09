@@ -14,8 +14,13 @@ function normalize(value) {
 }
 
 function readInitialLang() {
+  /** 读取语言优先级：查询参数 > localStorage > 默认中文 */
   const query = new URL(location.href).searchParams.get('lang');
-  if (query) return normalize(query);
+  if (query) {
+    // 查询参数优先，同步到 localStorage 以保持一致
+    localStorage.setItem(LANGUAGE_KEY, normalize(query));
+    return normalize(query);
+  }
   const stored = localStorage.getItem(LANGUAGE_KEY);
   if (stored) return normalize(stored);
   return DEFAULT_LANG;

@@ -3,8 +3,8 @@
 - 页面入口已按页面拆分：`index.js`、`post.js` 各自只加载一次，`admin.js` 由首页管理面板动态导入。新增页面时不要把它们全部引入，否则会重复绑定事件。
 - `res/js/index.js` 是 ES Module，顶层函数不会挂到 `window`；不要在 HTML 里用 `onclick="..."` 之类的内联写法，统一用 `addEventListener` 绑定。
 - 首页文章、搜索和管理入口切换同页的面板；`togglePage` 维护视图、焦点与无障碍状态，不要误改为独立页面跳转。管理面板复用 `admin.js` 的 `initAdmin()`，编辑入口复用 `openEditor()`，初始化守卫避免重复绑定。
-- 管理页保存依赖模块变量 `editingFilename`：`null` 表示新建，非空表示更新。不要再给 `#save` 额外设置 `onclick`，否则会重复写入。
-- 点击文章列表「编辑」后先切到管理面板、回填并滚动到编辑器顶部、聚焦标题输入框；编辑器底部有重复保存按钮。管理页 Toast 绝对定位，避免移动端软键盘遮挡。
+- 管理页保存依赖模块变量 `editingFilename`：`null` 表示新建，非空表示更新。不要再给保存按钮额外设置 `onclick`，否则会重复写入。
+- 点击文章列表「编辑」后先切到管理面板、回填并滚动到编辑器顶部、聚焦标题输入框；编辑器只保留底部一个保存按钮，保存期间按钮禁用并显示加载图标，避免重复提交。管理页 Toast 绝对定位，避免移动端软键盘遮挡。
 - 管理页更新文章时保留原 `created_at`（保存前读取最新索引取得）；不要退回为每次保存都使用当前时间。
 - `post.html` 依赖本地 UMD 构建的 `marked` 与 `DOMPurify`（`res/js/vendor/`），渲染必须经过 `DOMPurify.sanitize`，不要绕过。`post.js` 已对 `typeof marked` / `typeof DOMPurify` 缺失给出明确提示。不要改回 CDN 引用。
 - 详情页通过 `res/js/nav.js` 的 `renderNav(page)` 渲染到 `#site-nav`；必须先渲染再初始化主题按钮。首页不调用共享导航。主题切换按钮内 🌞/🌙 两个图标按当前主题切换显示（暗色显月亮、亮色显太阳），由 `body.dark-mode` 与 CSS 控制，不在 JS 中切换。左上角返回按钮使用 ⬅️ 图标：站内来源（`document.referrer` 同源）走 `history.back()` 返回上一页，否则回 `index.html`。
