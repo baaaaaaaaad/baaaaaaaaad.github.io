@@ -449,6 +449,7 @@ let listStatusParams = {};
 let listLoadErrorMessage = null;
 let prevTimeStr = '';
 let prevDateStr = '';
+let prevDateLocale = '';
 
 document.addEventListener('admin-posts-changed', () => {
   listGeneration++;
@@ -703,6 +704,12 @@ function updateDate(date) {
       const tooltipLocale = locale === 'zh-CN' ? 'en' : 'zh-CN';
       dateEl.textContent = dateStr;
       dateEl.title = new Intl.DateTimeFormat(tooltipLocale, options).format(date);
+      if (locale !== prevDateLocale) {
+        dateEl.classList.remove('date-enter');
+        void dateEl.offsetWidth;
+        dateEl.classList.add('date-enter');
+        prevDateLocale = locale;
+      }
     }
     prevDateStr = dateStr;
   }
