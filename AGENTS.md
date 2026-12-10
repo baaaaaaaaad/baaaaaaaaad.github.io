@@ -12,6 +12,7 @@ Gist Blog（无后台）— GitHub Pages + Gist + GitHub API
 - 存储：GitHub Gist，`index.json` 保存文章元数据；新文章一个 `YYYY-MM-DD--id.md`，未迁移旧文章保留 `YYYY-MM-DD--slug.md`。
 - 读写：浏览器直接调用 GitHub API；读取匿名，写入需要 PAT（仅 `gist` 权限）。
 - 技术栈：原生 HTML / CSS / JavaScript ES Modules（无框架、无包管理、无打包器、无测试）。
+- 动效约定：本站不需要适配系统“减少动态效果”（`prefers-reduced-motion`）偏好；新增动画时无需为此添加特殊分支。
 
 > 写操作需要 Personal Access Token（PAT），仅勾选 `gist` 权限。
 > 切勿把 PAT 写进源码；管理页只把 PAT 存进当前浏览器的 `localStorage`，并提供一键清除。

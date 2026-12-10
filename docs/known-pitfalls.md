@@ -20,7 +20,7 @@
 - 无障碍要求：不要删除全局 `:focus-visible` 规则。
 - 首页使用 `<main>` + `.sr-only` 的 `<h1>`，文章列表区域使用 `<section>`；避免同一文档出现多个 `<main>`。
 - 首页雨景视频的加载、播放和兜底（主题底色加噪点）见「首页雨景背景与排查」；不要恢复已移除的椋鸟背景、静态图/渐变兜底或按时间段切换背景的旧说明。
-- 主题切换使用 `document.startViewTransition` + `html.theme-transitioning`；不支持或用户偏好减少动画时回退为直接切换。`--theme-x` / `--theme-y` 是圆形扩散的圆心，不要删除。
+- 主题切换使用 `document.startViewTransition` + `html.theme-transitioning`；浏览器不支持该 API 或缺少动画起点时直接切换。`--theme-x` / `--theme-y` 是圆形扩散的圆心，不要删除。
 - 首页文章面板生成文章卡片，`#post-list.animate-in` 只用于首次加载和翻页；筛选输入时不要加该 class，否则每输入一个字符都会重播动画。
 - UI 文案统一走 `res/js/i18n.js`：静态文案用 `data-i18n*` 属性，动态文案用 `t()`。不要在 JS 里直接写死中文界面文案，也不要在 HTML 里写死后用 JS 覆盖。
 - `initI18n()` 是异步的，必须在渲染界面之前 `await`；语言包是运行时 `fetch` 的 `res/lang/*.json`，`sw.js` 的 `STATIC_ASSETS` 已包含它们，发布新语言包要同步提升 `static-vN`。
