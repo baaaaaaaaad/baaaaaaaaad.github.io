@@ -6,23 +6,20 @@
 import { Gist, Util } from './gist.js';
 import { setupThemeToggle } from './theme.js';
 import { renderNav } from './nav.js';
-import { initI18n, t, getLocale, getGiscusLang } from './i18n.js';
+import { initI18n, t, getLang, getLocale, getGiscusLang } from './i18n.js';
 
 const GISCUS_ORIGIN = 'https://giscus.app';
 
 await initI18n();
 renderNav('post');
 
-/** 返回上一页：站内来源使用浏览器历史，否则回首页 */
+/** 返回首页文章列表，保留当前界面语言 */
 function setupBackButton() {
   const btn = document.querySelector('#back-button');
   if (!btn) return;
   btn.addEventListener('click', () => {
-    if (document.referrer && new URL(document.referrer).origin === location.origin) {
-      history.back();
-    } else {
-      location.href = 'index.html';
-    }
+    const params = new URLSearchParams({ view: 'article', lang: getLang() });
+    location.href = `index.html?${params}`;
   });
 }
 

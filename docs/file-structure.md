@@ -37,6 +37,6 @@
 页面加载关系：
 
 - `index.html`：`res/css/index.css` + `type="module"` 的 `res/js/index.js` + `res/js/sw-register.js`（defer）；使用首页自身的面板导航，不初始化共享导航。首次进入管理面板时动态导入 `admin.js` 并调用 `initAdmin()`；编辑文章时文章列表再动态导入并调用 `openEditor()`。语言包 `res/lang/{zh,en}.json` 由 `i18n.js` 运行时 fetch。
-- `post.html`：`res/css/index.css` + 本地 `res/js/vendor/marked.min.js` / `purify.min.js`（UMD，暴露全局 `marked` / `DOMPurify`）+ `type="module"` 的 `res/js/post.js` + `res/js/sw-register.js`（defer）。`post.js` 导入 `nav.js` 渲染 floating 导航（仅主题切换），左上角返回按钮独立处理返回上一页，并在 DOM 就绪后从 `theme.js` 初始化主题。
+- `post.html`：`res/css/index.css` + 本地 `res/js/vendor/marked.min.js` / `purify.min.js`（UMD，暴露全局 `marked` / `DOMPurify`）+ `type="module"` 的 `res/js/post.js` + `res/js/sw-register.js`（defer）。`post.js` 导入 `nav.js` 渲染 floating 导航（仅主题切换），左上角返回按钮跳转到带当前语言的首页文章列表，并在 DOM 就绪后从 `theme.js` 初始化主题。
 
 不要再引用 `js/`、`css/` 或 `res/js/merged.js`，这些旧路径已经不存在。不要改回 CDN 加载 marked / DOMPurify。

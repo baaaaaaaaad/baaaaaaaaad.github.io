@@ -54,6 +54,7 @@ npx --yes serve .
 
 - `index.html`：首页时钟、日期、今日进度，以及同页搜索、文章列表和管理面板。
 - `post.html?id=...&slug=...`：新文章详情页（按永久 ID 定位）；旧文章暂用 `post.html?slug=...`。
+- 详情页左上角返回按钮进入 `index.html?view=article&lang=...` 的文章列表，不恢复筛选、页码或滚动位置；浏览器返回键仍按历史记录导航。
 - 两个页面都支持 `?lang=zh|en` 切换界面语言（默认中文）；只翻译 UI 文案，文章正文不翻译。语言包在 `res/lang/`，由 `res/js/i18n.js` 管理。切换入口仅首页右下语言按钮；详情页右上导航只保留主题按钮，语言跟随 `localStorage.lang` 与首页带入的 `?lang=`。
 
 ## 文档索引

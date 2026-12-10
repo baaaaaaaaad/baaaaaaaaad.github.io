@@ -1047,7 +1047,8 @@ function setupSlides() {
 onReady(() => {
   setupSlides();
 
-  togglePage('main-page', false);
+  const initialView = new URL(location.href).searchParams.get('view');
+  togglePage(initialView === 'article' ? 'article-page' : 'main-page', false);
 
   // 搜索图标点击事件监听
   const searchIcons = document.querySelectorAll('.search-engine-icon');

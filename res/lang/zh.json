@@ -74,7 +74,7 @@
     "articleNav": "文章导航",
     "prevPost": "上一篇",
     "nextPost": "下一篇",
-    "back": "返回上一页",
+    "back": "返回文章列表",
     "unnamed": "📝 未命名文章",
     "missingParamTitle": "缺少参数",
     "missingParamBody": "请在链接中提供文章 ID。",
