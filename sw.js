@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'static-v73';
+const STATIC_CACHE = 'static-v74';
 const DYNAMIC_CACHE = 'dynamic-v3';
 const DYNAMIC_MAX_ENTRIES = 200;
 
