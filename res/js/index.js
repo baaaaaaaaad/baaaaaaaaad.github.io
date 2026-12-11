@@ -1056,7 +1056,16 @@ onReady(() => {
   setupSlides();
 
   const initialView = new URL(location.href).searchParams.get('view');
+  const stage = document.getElementById('slide-stage');
+  // 直接以文章列表打开时（如详情页返回），跳过首页→列表的滑动过渡，避免两段跳动。
+  if (initialView === 'article' && stage) {
+    stage.classList.add('no-transition');
+  }
   togglePage(initialView === 'article' ? 'article-page' : 'main-page', false);
+  if (stage && stage.classList.contains('no-transition')) {
+    // 两帧后恢复过渡，保留后续手动切换的动画。
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('no-transition')));
+  }
 
   // 搜索图标点击事件监听
   const searchIcons = document.querySelectorAll('.search-engine-icon');

@@ -69,7 +69,7 @@
     "pageMeta": "文章详情",
     "pageTitle": "文章 · baaaaaaaad",
     "loading": "⏳ 加载中…",
-    "commentsTitle": "评论",
+    "commentsLoading": "评论加载中",
     "commentsError": "评论暂时无法加载，文章仍可正常阅读。",
     "articleNav": "文章导航",
     "prevPost": "上一篇",

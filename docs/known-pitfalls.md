@@ -7,7 +7,7 @@
 - 点击文章列表「编辑」后先切到管理面板、回填并滚动到编辑器顶部、聚焦标题输入框；编辑器只保留底部一个保存按钮，保存期间按钮禁用并显示加载图标，避免重复提交。管理页 Toast 绝对定位，避免移动端软键盘遮挡。
 - 管理页更新文章时保留原 `created_at`（保存前读取最新索引取得）；不要退回为每次保存都使用当前时间。
 - `post.html` 依赖本地 UMD 构建的 `marked` 与 `DOMPurify`（`res/js/vendor/`），渲染必须经过 `DOMPurify.sanitize`，不要绕过。`post.js` 已对 `typeof marked` / `typeof DOMPurify` 缺失给出明确提示。不要改回 CDN 引用。
-- 详情页通过 `res/js/nav.js` 的 `renderNav(page)` 渲染到 `#site-nav`；必须先渲染再初始化主题按钮。首页不调用共享导航。主题切换按钮内 🌞/🌙 两个图标按当前主题切换显示（暗色显月亮、亮色显太阳），由 `body.dark-mode` 与 CSS 控制，不在 JS 中切换。左上角 ⬅️ 固定返回带当前语言的 `index.html?view=article`，首页须通过面板切换逻辑初始化文章列表。
+- 详情页通过 `res/js/nav.js` 的 `renderNav(page)` 渲染到 `#site-nav`；必须先渲染再初始化主题按钮。首页不调用共享导航。主题切换按钮内 🌞/🌙 两个图标按当前主题切换显示（暗色显月亮、亮色显太阳），由 `body.dark-mode` 与 CSS 控制，不在 JS 中切换。左上角 ⬅️ 固定返回带当前语言的 `index.html?view=article`，左方向键或 Esc 与返回按钮等效；首页以 `?view=article` 直接打开时通过 `.no-transition` 跳过首页→列表滑动过渡，避免整页跳转后出现两段跳动。
 - 共享导航样式支持横排与响应式纵排；详情页窄屏回退横排。
 - 详情页上一篇/下一篇使用「已发布 + `created_at` 升序」列表定位，不要退回为直接取 `index.json` 原始数组的 `±1`，否则草稿和手动排序会污染导航。
 - 详情页渲染前会处理正文开头的 H1：与标题重复时移除，否则降级为 H2（`post.js` 的 `normalizeLeadingTitle`），避免一页出现两个 H1；正文其他位置的 H1 样式按 `article h1` 收敛。
@@ -29,6 +29,9 @@
 - `?lang=` 分享链接只影响本次浏览，`initI18n()` 不把它写入 `localStorage`；只有显式点击切换按钮才持久化语言偏好，避免分享链接覆盖接收者的语言设置。
 - 评论（Giscus）在中英文下共用同一个 `post:<id>` Discussion，切换语言不会切换讨论区；只有 Giscus 自身的界面语言跟随站点语言。
 - 评论（Giscus）的主题切换是异步的：主题按钮点击后先触发 View Transition，再通过 `postMessage` 通知 iframe，评论区亮暗切换会比正文略晚；这是跨域 iframe 的固有延迟，不是缺陷。
+- 评论加载动画不要用 `letter-spacing` 等布局属性做循环动画：每帧触发重排，小字号标题上会卡顿、抖动发虚；首页日期的 `dateEnter` 字距收拢只适合一次性入场，循环播放观感差（已弃用）。持续加载态用仅 `transform`/`opacity` 的动画（如三点弹跳 `commentsDotBounce`）。
+- 评论标题在加载完成后整体隐藏（`#comments-title`），不要恢复「评论」文案——Giscus 组件自身承担语义；`post.commentsTitle` 语言键已删除，不要引用。
+- 首页 `#slide-stage` 的页面滑动是 0.5s `transform` 过渡；以 `?view=article` 直接打开（详情页返回）时若不临时加 `.no-transition`，会出现「先见首页再滑入列表」的两段跳动。加 class 后须等两帧再移除，否则过渡仍会触发。
 
 - 搜索引擎图标顺序保存在 `localStorage.searchEngineOrder`；搜索框有内容时禁止拖拽，这是有意行为。
 - PAT 存在 `localStorage.gh_pat`，只用于 GitHub API 请求头，不得写入源码、示例、日志或提交记录。管理页初始化时若检测到已存 PAT，会自动把输入框 `disabled` + 灰化、隐藏眼睛按钮、提示 meta 改为「已在本地」；清除后恢复可编辑。

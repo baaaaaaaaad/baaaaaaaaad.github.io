@@ -14,12 +14,19 @@ await initI18n();
 renderNav('post');
 
 /** 返回首页文章列表，保留当前界面语言 */
+function goBackToList() {
+  const params = new URLSearchParams({ view: 'article', lang: getLang() });
+  location.href = `index.html?${params}`;
+}
+
 function setupBackButton() {
   const btn = document.querySelector('#back-button');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    const params = new URLSearchParams({ view: 'article', lang: getLang() });
-    location.href = `index.html?${params}`;
+  if (btn) btn.addEventListener('click', goBackToList);
+  // 左方向键 / Esc 与返回按钮等效
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'Escape') goBackToList();
   });
 }
 
@@ -120,6 +127,7 @@ function initGiscus(id) {
   const section = document.querySelector('#comments');
   const container = document.querySelector('#giscus-container');
   const error = document.querySelector('#comments-error');
+  const titleEl = document.querySelector('#comments-title');
   if (!section || !container) return;
 
   try {
@@ -142,13 +150,27 @@ function initGiscus(id) {
       lang: getGiscusLang()
     });
 
-    const showFailure = () => { if (error) error.hidden = false; };
+    // 完成判定：iframe 触发 load 即恢复标题文案；error 或超时未创建组件则隐藏标题并提示。
+    // 加载完成后不再显示标题，评论组件自身承担语义。
+    const settle = () => {
+      if (titleEl) titleEl.hidden = true;
+    };
+    const showFailure = () => {
+      if (titleEl) titleEl.hidden = true;
+      if (error) error.hidden = false;
+    };
     script.addEventListener('error', showFailure, { once: true });
-    // iframe 内部跨域错误无法由父页面判断，超时仅检测组件是否创建。
+    const settleObserver = new MutationObserver(() => {
+      const iframe = container.querySelector('iframe.giscus-frame');
+      if (!iframe) return;
+      iframe.addEventListener('load', settle, { once: true });
+      settleObserver.disconnect();
+    });
+    settleObserver.observe(container, { childList: true });
     const timer = setTimeout(() => {
       if (!container.querySelector('iframe.giscus-frame')) showFailure();
     }, 15000);
-    window.addEventListener('pagehide', () => clearTimeout(timer), { once: true });
+    window.addEventListener('pagehide', () => { clearTimeout(timer); settleObserver.disconnect(); }, { once: true });
     container.append(script);
     setupGiscusThemeSync();
     section.hidden = false;

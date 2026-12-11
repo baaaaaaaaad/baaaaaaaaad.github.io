@@ -69,7 +69,7 @@
     "pageMeta": "Article",
     "pageTitle": "Article · baaaaaaaad",
     "loading": "⏳ Loading...",
-    "commentsTitle": "Comments",
+    "commentsLoading": "Comments are loading",
     "commentsError": "Comments are temporarily unavailable, but the article is still readable.",
     "articleNav": "Article navigation",
     "prevPost": "Previous",

@@ -13,7 +13,7 @@
 
 详情页在 `post.html` 正文下方加载 Giscus。新文章以永久 `id` 定位（URL 为 `post.html?id=...&slug=...`），使用 `specific` 映射、`data-term="post:<id>"`；接入代码将 `data-strict` 设为 `1`（配置页生成的脚本可能仍显示 `0`）。slug 仅用于可读描述，不参与评论关联。尚未迁移的旧文章仍通过 `post.html?slug=...` 阅读，暂不加载 Giscus，待旧文章迁移方案确定后再关联评论。
 
-评论脚本加载失败时不阻塞正文显示，并给出可访问的错误提示；若脚本加载成功但 GitHub 或 Giscus iframe 内部出错，站点无法可靠检测这种跨域内部故障。详情页初始主题按站点当前亮暗主题传入 Giscus，切换主题时通过 `postMessage` 同步 `dark` / `light`，不再依赖系统偏好。
+评论脚本加载失败时不阻塞正文显示，并给出可访问的错误提示；若脚本加载成功但 GitHub 或 Giscus iframe 内部出错，站点无法可靠检测这种跨域内部故障。加载期间显示「评论加载中」标题及三点弹跳动画（typing indicator 风格，`commentsDotBounce`），标题通过 `aria-live` 播报；iframe 触发 load 或加载失败/超时后标题整体隐藏（不再显示「评论」字样，评论组件自身承担语义），失败时显示错误提示。详情页初始主题按站点当前亮暗主题传入 Giscus，切换主题时通过 `postMessage` 同步 `dark` / `light`，不再依赖系统偏好。
 
 ## 备选方案
 
