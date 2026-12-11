@@ -446,7 +446,19 @@ function focusPostTitle(card) {
   link.scrollIntoView({ block: 'nearest' });
 }
 
-/** 列表页上下键导航：↑/↓ 在卡片间移动；到第一张/最后一张边界时回首页/翻下一页并聚焦第一篇 */
+/** 列表页翻页：向指定方向换页并聚焦目标卡片（first 聚焦首张，last 聚焦末张）；没有下一页/上一页时返回 false */
+function changeListPage(delta, focusEdge) {
+  const targetPage = state.page + delta;
+  if (targetPage < 1 || targetPage * CONFIG.PAGE_SIZE - CONFIG.PAGE_SIZE >= state.filtered.length) return false;
+  state.page = targetPage;
+  renderList(true);
+  document.getElementById('article-page')?.scrollTo({ top: 0, behavior: 'instant' });
+  const cards = document.querySelectorAll('#post-list li.post-card');
+  focusPostTitle(focusEdge === 'last' ? cards[cards.length - 1] : cards[0]);
+  return true;
+}
+
+/** 列表页上下键导航：↑/↓ 在卡片间移动；第一张按 ↑ 有上一页时翻页并聚焦末张，否则交回原规则；最后一张按 ↓ 翻下一页并聚焦首张 */
 function navigateListCards(direction) {
   const list = document.querySelector('#post-list');
   const cards = [...list.querySelectorAll('li.post-card')];
@@ -454,19 +466,13 @@ function navigateListCards(direction) {
   const current = document.activeElement?.closest('li.post-card') || null;
   const index = current ? cards.indexOf(current) : -1;
   if (direction < 0 && index <= 0) {
-    // 第一张（或未聚焦）按 ↑：沿用滚动到顶回首页的规则，由调用方继续处理
-    return false;
+    // 第一张（或未聚焦）按 ↑：优先翻上一页并聚焦末张，没有上一页时沿用滚动到顶回首页的规则
+    return changeListPage(-1, 'last');
   }
   if (direction > 0 && index === cards.length - 1) {
     // 直接看下一页首条是否存在，空结果或无下一页时不再动作
     const nextPageFirst = state.filtered[state.page * CONFIG.PAGE_SIZE];
-    if (nextPageFirst) {
-      state.page++;
-      renderList(true);
-      document.getElementById('article-page')?.scrollTo({ top: 0, behavior: 'instant' });
-      focusPostTitle(document.querySelector('#post-list li.post-card'));
-      return true;
-    }
+    if (nextPageFirst) return changeListPage(1, 'first');
     return false;
   }
   const target = direction > 0 ? cards[index + 1] : cards[Math.max(index - 1, 0)];
@@ -1069,15 +1075,25 @@ function setupSlides() {
       enterFullscreen();
       return;
     }
-  if (view === 'article' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-    if (event.key === 'ArrowDown') {
-      if (navigateListCards(1)) {
+  if (view === 'article') {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      if (navigateListCards(event.key === 'ArrowDown' ? 1 : -1)) {
         event.preventDefault();
         return;
       }
-    } else if (navigateListCards(-1)) {
-      event.preventDefault();
-      return;
+    }
+    // 左右键整页翻页：→ 下一页（无下一页时不拦截），← 上一页
+    if (event.key === 'ArrowRight') {
+      if (changeListPage(1, 'first')) {
+        event.preventDefault();
+        return;
+      }
+    }
+    if (event.key === 'ArrowLeft') {
+      if (changeListPage(-1, 'first')) {
+        event.preventDefault();
+        return;
+      }
     }
   }
     let target;
