@@ -1,4 +1,4 @@
-// 封装与 GitHub Gist 的交互：
+﻿// 封装与 GitHub Gist 的交互：
 // - 读：匿名 GET，无需 token（走 gist.files[].raw_url 更省配额）
 // - 写：PATCH /gists/:id，需要在请求头带 Authorization: token <PAT>
 // - 统一错误处理：尽量返回清晰的错误信息（含 HTTP 状态码与 GitHub 的 message）
@@ -7,6 +7,7 @@
 // 安全注意：不要在源码里硬编码 token，管理页会让用户粘贴 PAT 到 localStorage。
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
+import { getIndexCache, setIndexCache, getPostCache, setPostCache, invalidateIndexCache, deletePostCache } from './cache.js';
 
 const API_BASE = 'https://api.github.com';
 
@@ -149,9 +150,13 @@ export const Gist = {
       return MOCK_DATA.index;
     }
     gist = gist || await this.getGist();
+    const cached = await getIndexCache(CONFIG.GIST_ID);
+    if (cached && !cached.expired) return cached.index;
     const idx = gist.files['index.json'];
     if (!idx) throw new Error(t('errors.indexMissing'));
-    return fetchRawJSON(idx.raw_url);
+    const index = await fetchRawJSON(idx.raw_url);
+    await setIndexCache(CONFIG.GIST_ID, index);
+    return index;
   },
 
   /** 根据文件名读取 Markdown 原文 */
@@ -165,8 +170,13 @@ export const Gist = {
     gist = gist || await this.getGist();
     const f = gist.files[filename];
     if (!f) throw new Error(t('errors.postFileMissing', { filename }));
-    if (f.truncated === false && typeof f.content === 'string') return f.content;
-    return fetchText(f.raw_url);
+    const cached = await getPostCache(CONFIG.GIST_ID, filename);
+    if (cached && !cached.expired) return cached.content;
+    const content = f.truncated === false && typeof f.content === 'string' ? f.content : await fetchText(f.raw_url);
+    const index = await this.getIndex(gist);
+    const meta = index.posts?.find(post => post.filename === filename);
+    if (meta) await setPostCache(CONFIG.GIST_ID, filename, content, meta.updated_at);
+    return content;
   },
 
   /**
@@ -221,6 +231,8 @@ export const Gist = {
     });
     await ensureOK(res);
     setGistCache(await res.json());
+    await invalidateIndexCache(CONFIG.GIST_ID);
+    await deletePostCache(CONFIG.GIST_ID, filename);
     return gistCache;
   },
 
@@ -272,6 +284,8 @@ export const Gist = {
     });
     await ensureOK(res);
     setGistCache(await res.json());
+    await invalidateIndexCache(CONFIG.GIST_ID);
+    await deletePostCache(CONFIG.GIST_ID, filename);
     return gistCache;
   }
 };
@@ -356,3 +370,4 @@ export const Util = {
     return yaml + (meta.body || '');
   }
 };
+
