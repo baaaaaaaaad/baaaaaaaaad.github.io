@@ -438,6 +438,42 @@ function applyFilter(animate = false, preservePage = false) {
   renderList(animate);
 }
 
+/** 键盘聚焦列表内某张卡片的标题链接，并滚动到可见位置 */
+function focusPostTitle(card) {
+  const link = card?.querySelector('.post-card-title');
+  if (!link) return;
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: 'nearest' });
+}
+
+/** 列表页上下键导航：↑/↓ 在卡片间移动；到第一张/最后一张边界时回首页/翻下一页并聚焦第一篇 */
+function navigateListCards(direction) {
+  const list = document.querySelector('#post-list');
+  const cards = [...list.querySelectorAll('li.post-card')];
+  if (!cards.length) return false;
+  const current = document.activeElement?.closest('li.post-card') || null;
+  const index = current ? cards.indexOf(current) : -1;
+  if (direction < 0 && index <= 0) {
+    // 第一张（或未聚焦）按 ↑：沿用滚动到顶回首页的规则，由调用方继续处理
+    return false;
+  }
+  if (direction > 0 && index === cards.length - 1) {
+    // 直接看下一页首条是否存在，空结果或无下一页时不再动作
+    const nextPageFirst = state.filtered[state.page * CONFIG.PAGE_SIZE];
+    if (nextPageFirst) {
+      state.page++;
+      renderList(true);
+      document.getElementById('article-page')?.scrollTo({ top: 0, behavior: 'instant' });
+      focusPostTitle(document.querySelector('#post-list li.post-card'));
+      return true;
+    }
+    return false;
+  }
+  const target = direction > 0 ? cards[index + 1] : cards[Math.max(index - 1, 0)];
+  focusPostTitle(target);
+  return true;
+}
+
 let listLoadPromise = null;
 let listLoaded = false;
 let listRendered = false;
@@ -1033,6 +1069,17 @@ function setupSlides() {
       enterFullscreen();
       return;
     }
+  if (view === 'article' && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    if (event.key === 'ArrowDown') {
+      if (navigateListCards(1)) {
+        event.preventDefault();
+        return;
+      }
+    } else if (navigateListCards(-1)) {
+      event.preventDefault();
+      return;
+    }
+  }
     let target;
     if (view === 'home' && event.key === 'ArrowRight') target = 'search';
     if (view === 'home' && event.key === 'ArrowDown') target = 'article';
