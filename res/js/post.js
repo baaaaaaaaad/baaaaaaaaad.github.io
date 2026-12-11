@@ -19,14 +19,35 @@ function goBackToList() {
   location.href = `index.html?${params}`;
 }
 
+/** 存在时跳转到 #prev-post / #next-post 链接，返回是否成功 */
+function gotoAdjacentPost(selector) {
+  const el = document.querySelector(selector);
+  if (!el || el.hidden || !el.href) return false;
+  location.href = el.href;
+  return true;
+}
+
 function setupBackButton() {
   const btn = document.querySelector('#back-button');
   if (btn) btn.addEventListener('click', goBackToList);
-  // 左方向键 / Esc 与返回按钮等效
+  // 上方向键 / Esc / 左方向键（无上一篇时）与返回按钮等效；
+  // 左方向键跳上一篇，右方向键跳下一篇（无下一篇时不动作）
   document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
     if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (event.key === 'ArrowLeft' || event.key === 'Escape') goBackToList();
+    if (event.key === 'Escape' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      goBackToList();
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (!gotoAdjacentPost('#prev-post')) goBackToList();
+      return;
+    }
+    if (event.key === 'ArrowRight') {
+      if (gotoAdjacentPost('#next-post')) event.preventDefault();
+    }
   });
 }
 
