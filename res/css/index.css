@@ -427,8 +427,8 @@ body.dark-mode .day-progress-fill {
 
 /* 导航图标样式 */
 .navigation-icon {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -439,7 +439,7 @@ body.dark-mode .day-progress-fill {
     color: var(--text-color);
     text-decoration: none;
     cursor: pointer;
-    font-size: 22px;
+    font-size: 20px;
     transition: all 0.3s ease;
     box-shadow: none;
 }
@@ -1049,6 +1049,18 @@ html:has(body.posts-page) {
     transform: scaleY(1);
 }
 
+/* 键盘导航聚焦到某张卡片时，整卡呈现与悬停一致的高亮 */
+#post-list li.post-card:has(.post-card-title:focus-visible) {
+    transform: translateY(-3px);
+    border-color: var(--accent-color);
+    box-shadow: 0 12px 30px var(--shadow-medium);
+}
+
+#post-list li.post-card:has(.post-card-title:focus-visible)::before {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
 .post-card-head {
     display: flex;
     align-items: center;
@@ -1307,12 +1319,6 @@ html:has(body.posts-page) {
         gap: 10px;
     }
 
-    .navigation-icon {
-        width: 36px;
-        height: 36px;
-        font-size: 20px;
-    }
-
     #article-page,
     .slide-stage>#article-page {
         padding: 50px 15px 15px;
@@ -1389,7 +1395,7 @@ body.post-page .back-button {
     border-radius: 50%;
     background: transparent;
     color: var(--text-color);
-    font-size: 1.5rem;
+    font-size: 20px;
     cursor: pointer;
 }
 
