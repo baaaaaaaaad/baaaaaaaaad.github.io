@@ -2,7 +2,7 @@
 
 - 页面入口已按页面拆分：`index.js`、`post.js` 各自只加载一次，`admin.js` 由首页管理面板动态导入。新增页面时不要把它们全部引入，否则会重复绑定事件。
 - `res/js/index.js` 是 ES Module，顶层函数不会挂到 `window`；不要在 HTML 里用 `onclick="..."` 之类的内联写法，统一用 `addEventListener` 绑定。
-- 首页文章、搜索和管理入口切换同页的面板；`togglePage` 维护视图、焦点与无障碍状态，不要误改为独立页面跳转。管理面板复用 `admin.js` 的 `initAdmin()`，编辑入口复用 `openEditor()`，初始化守卫避免重复绑定。
+- 首页文章、搜索和管理入口切换同页的面板；`togglePage` 维护视图、焦点与面板隐藏状态（`inert` + `is-hidden`），不要误改为独立页面跳转。管理面板复用 `admin.js` 的 `initAdmin()`，编辑入口复用 `openEditor()`，初始化守卫避免重复绑定。
 - 管理页保存依赖模块变量 `editingFilename`：`null` 表示新建，非空表示更新。不要再给保存按钮额外设置 `onclick`，否则会重复写入。
 - 点击文章列表「编辑」后先切到管理面板、回填并滚动到编辑器顶部、聚焦标题输入框；编辑器只保留底部一个保存按钮，保存期间按钮禁用并显示加载图标，避免重复提交。管理页 Toast 绝对定位，避免移动端软键盘遮挡。
 - 管理页更新文章时保留原 `created_at`（保存前读取最新索引取得）；不要退回为每次保存都使用当前时间。
@@ -17,7 +17,7 @@
 - `theme.js` 每次应用主题都会派发 `theme-change`，`post.js` 用它同步 Giscus；新增主题消费者时继续监听该事件，不要复制主题切换逻辑。
 - `theme.js` 的 `toggleFullscreen()` 使用 WebKit/MS 前缀做兼容，iOS Safari 与部分受限 WebView 不支持会静默跳过；不要依赖其返回值。
 - 首页时钟变化的数字使用位移动画；页面隐藏时直接更新数字。
-- 无障碍要求：不要删除全局 `:focus-visible` 规则。
+- 键盘可用性：不要删除全局 `:focus-visible` 规则（本站已不适配无障碍，但键盘焦点样式保留）。
 - 首页使用 `<main>` + `.sr-only` 的 `<h1>`，文章列表区域使用 `<section>`；避免同一文档出现多个 `<main>`。
 - 首页雨景视频的加载、播放和兜底（主题底色加噪点）见「首页雨景背景与排查」；不要恢复已移除的椋鸟背景、静态图/渐变兜底或按时间段切换背景的旧说明。
 - 主题切换使用 `document.startViewTransition` + `html.theme-transitioning`；浏览器不支持该 API 或缺少动画起点时直接切换。`--theme-x` / `--theme-y` 是圆形扩散的圆心，不要删除。

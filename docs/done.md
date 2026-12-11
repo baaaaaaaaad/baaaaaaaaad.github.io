@@ -4,6 +4,14 @@
 
 ## 2026-12-12
 
+### 移除无障碍适配
+
+- [x] **移除全部纯无障碍标注**：删除两个 HTML 与全部 JS 中的 `aria-*`（label/pressed/hidden/live/busy/value*）、`role` 属性；删除 `admin.js` Toast 的 `aria-live` 读屏播报与 `sw-register.js` 徽标 `role="status"`；删除 `index.css` 的 `[aria-disabled]` 选择器残留。
+- [x] **面板隐藏机制替换**：`togglePage` 改用 `is-hidden` 类 + 内联 CSS 控制非活动面板可见性，替代原 `aria-hidden` 选择器；`inert` 隔离与焦点管理保留。
+- [x] **语言包清理**：zh/en 删除 21 个仅被 aria 引用或已无引用的 key（`clockAria`、`editAria`、`useBing` 等）；`data-i18n-title` 悬停提示翻译保留并继续生效；`admin.slugPlaceholder` 与本次无关，保留。
+- [x] **文档声明**：`AGENTS.md` 新增无障碍约定（不再适配，新增代码无需添加）；`features.md`、`verification.md`、`known-pitfalls.md`、`coding-conventions.md`、`admin-todo.md`、`pages.md` 同步清理 aria 相关描述与验证项。
+- 验证：Playwright 实测首页面板切换（`is-hidden`/`inert`/CSS 隐藏）、方向键导航与翻页、语言切换后 `title` 同步、详情页正文渲染与返回均正常，控制台无错误；`node --check` 全部 JS 通过，语言包 JSON 解析通过；全仓 `aria-` 检索为零。
+
 ### 首页与详情页方向/功能按钮尺寸统一
 
 - [x] **统一浮动功能按钮基准**：44×44px、字号 20px。详情页 `.navigation-icon`（主题按钮）桌面端 52→44px、字号 22→20px，并移除 ≤768px 断点下缩为 36×36 的覆盖规则（消除低于 44px 触控基准的缩小档）。

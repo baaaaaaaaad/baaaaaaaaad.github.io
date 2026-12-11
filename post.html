@@ -12,20 +12,20 @@
 </head>
 <body class="post-page dark-mode">
 <div id="site-nav"></div>
-<button type="button" id="back-button" class="back-button" aria-label="返回文章列表" title="返回文章列表" data-i18n-aria-label="post.back" data-i18n-title="post.back">⬆️</button>
+<button type="button" id="back-button" class="back-button" title="返回文章列表" data-i18n-title="post.back">⬆️</button>
 <header>
   <div id="meta" class="meta"></div>
 </header>
 <main>
   <h1 id="post-title"></h1>
-  <p id="cache-notice" class="cache-notice" role="status" hidden></p>
-  <article id="content" aria-busy="true" data-i18n="post.loading">⏳ 加载中…</article>
-  <section id="comments" aria-labelledby="comments-title" hidden>
-    <h2 id="comments-title" class="comments-loading" aria-live="polite"><span data-i18n="post.commentsLoading">评论加载中</span><span class="comments-dots" aria-hidden="true"><span></span><span></span><span></span></span></h2>
+  <p id="cache-notice" class="cache-notice" hidden></p>
+  <article id="content" data-i18n="post.loading">⏳ 加载中…</article>
+  <section id="comments" hidden>
+    <h2 id="comments-title" class="comments-loading"><span data-i18n="post.commentsLoading">评论加载中</span><span class="comments-dots"><span></span><span></span><span></span></span></h2>
     <div id="giscus-container"></div>
-    <p id="comments-error" role="status" hidden data-i18n="post.commentsError">评论暂时无法加载，文章仍可正常阅读。</p>
+    <p id="comments-error" hidden data-i18n="post.commentsError">评论暂时无法加载，文章仍可正常阅读。</p>
   </section>
-  <nav id="navigation" class="meta" aria-label="文章导航" data-i18n-aria-label="post.articleNav" hidden>
+  <nav id="navigation" class="meta" hidden>
     <a id="prev-post" hidden data-i18n="post.prevPost">上一篇</a>
     <a id="next-post" hidden data-i18n="post.nextPost">下一篇</a>
   </nav>

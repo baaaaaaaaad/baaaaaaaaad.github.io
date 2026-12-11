@@ -5,8 +5,6 @@
     "siteKeywords": "博客,技术,生活,感悟"
   },
   "nav": {
-    "siteNav": "站点导航",
-    "switchTheme": "切换主题",
     "clickSwitchTheme": "单击切换主题",
     "switchLanguage": "切换语言"
   },
@@ -15,13 +13,8 @@
     "postFileMissing": "未找到文章文件：{filename}"
   },
   "home": {
-    "pageNav": "页面导航",
-    "clockAria": "当前时间",
-    "dayProgressAria": "今日进度",
     "playRain": "播放雨声",
     "muteRain": "静音雨声",
-    "playMusic": "播放音乐",
-    "pauseMusic": "暂停音乐",
     "enterAdmin": "向左进入管理页",
     "enterFullscreen": "进入全屏",
     "exitFullscreen": "退出全屏",
@@ -30,17 +23,9 @@
     "backHome": "返回首页",
     "search": "搜索",
     "searchPlaceholder": "搜索...",
-    "searchEngines": "搜索引擎选择",
-    "useBing": "使用Bing搜索",
-    "useBaidu": "使用百度搜索",
-    "useGoogle": "使用Google搜索",
-    "articleNav": "文章列表导航",
-    "filterByTag": "按标签筛选文章",
-    "searchArticles": "搜索文章",
     "searchTitleSummaryTags": "搜索标题/标签/摘要",
     "showDrafts": "显示草稿",
     "refreshArticles": "刷新文章列表",
-    "articleList": "文章列表",
     "prevPage": "上一页",
     "nextPage": "下一页"
   },
@@ -56,8 +41,6 @@
     "draftBadge": "草稿",
     "edit": "编辑",
     "delete": "删除",
-    "editAria": "编辑 {title}",
-    "deleteAria": "删除 {title}",
     "created": "创建 {time}",
     "updated": "更新 {time}",
     "editFailed": "编辑失败：{message}",
@@ -71,7 +54,6 @@
     "loading": "⏳ 加载中…",
     "commentsLoading": "评论加载中",
     "commentsError": "评论暂时无法加载，文章仍可正常阅读。",
-    "articleNav": "文章导航",
     "prevPost": "上一篇",
     "nextPost": "下一篇",
     "back": "返回文章列表",
@@ -87,7 +69,6 @@
     "cacheNotice": "网络不可用，正在显示最近一次缓存内容。"
   },
   "admin": {
-    "page": "文章管理",
     "credentials": "凭据设置 · PAT - gist 权限",
     "patPlaceholder": "输入 PAT（仅 gist 权限）",
     "patSavedPlaceholder": "已保存（点击清除后可修改）",
@@ -120,9 +101,7 @@
     "hintOld": "旧文章暂按 slug 定位；文件名固定为 \"{filename}\"，修改 slug 会使旧链接失效。"
   },
   "time": {
-    "clockAria": "当前时间 {hours}时{minutes}分{seconds}秒",
-    "dayProgress": "{elapsed} / {total} = {percent}%",
-    "dayProgressValue": "今日已过 {elapsed} 秒，共 {total} 秒，进度 {percent}%"
+    "dayProgress": "{elapsed} / {total} = {percent}%"
   },
   "language": {
     "targetZh": "中",

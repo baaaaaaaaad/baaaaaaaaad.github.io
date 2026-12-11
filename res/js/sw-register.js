@@ -52,7 +52,6 @@
     if (isLocal) {
       badge = document.createElement('div');
       badge.className = 'sw-version-badge';
-      badge.setAttribute('role', 'status');
       badge.title = '当前控制页面的 Service Worker 版本；不代表已加载的 CSS 版本，更新接管后请手动刷新核对';
       document.body.append(badge);
     }

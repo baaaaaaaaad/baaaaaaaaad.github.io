@@ -13,6 +13,7 @@ Gist Blog（无后台）— GitHub Pages + Gist + GitHub API
 - 读写：浏览器直接调用 GitHub API；读取匿名，写入需要 PAT（仅 `gist` 权限）。
 - 技术栈：原生 HTML / CSS / JavaScript ES Modules（无框架、无包管理、无打包器、无测试）。
 - 动效约定：本站不需要适配系统“减少动态效果”（`prefers-reduced-motion`）偏好；新增动画时无需为此添加特殊分支。
+- 无障碍约定：本站不再适配无障碍（2026-12-12 起移除全部 `aria-*`、`role` 标注与读屏播报），新增代码无需添加无障碍属性；历史实现见 git。保留键盘焦点样式、面板 `inert` 隔离与方向键/Tab 导航等键盘可用性能力。
 
 > 写操作需要 Personal Access Token（PAT），仅勾选 `gist` 权限。
 > 切勿把 PAT 写进源码；管理页只把 PAT 存进当前浏览器的 `localStorage`，并提供一键清除。

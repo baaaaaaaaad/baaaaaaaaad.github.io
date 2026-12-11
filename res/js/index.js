@@ -19,9 +19,7 @@ if (rainAudio && rainAudioToggle) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   const updateAudioButton = () => {
     rainAudioToggle.textContent = playing ? '🔇' : '🔊';
-    rainAudioToggle.setAttribute('aria-label', playing ? t('home.muteRain') : t('home.playRain'));
     rainAudioToggle.title = playing ? t('home.muteRain') : t('home.playRain');
-    rainAudioToggle.setAttribute('aria-pressed', String(playing));
   };
   const stopRain = () => {
     generation++;
@@ -77,8 +75,6 @@ if (musicAudio && musicToggle) {
   const updateMusicButton = () => {
     const playing = !musicAudio.paused && !musicAudio.ended;
     musicToggle.textContent = playing ? '⏸' : '🎵';
-    musicToggle.setAttribute('aria-label', playing ? t('home.pauseMusic') : t('home.playMusic'));
-    musicToggle.setAttribute('aria-pressed', String(playing));
   };
   musicToggle.addEventListener('click', async () => {
     if (musicAudio.paused) {
@@ -195,7 +191,6 @@ function createPostCard(post, index) {
     editBtn.className = 'panel-icon-button';
     editBtn.dataset.act = 'edit';
     editBtn.dataset.file = post.filename || '';
-    editBtn.setAttribute('aria-label', t('posts.editAria', { title: post.title || '' }));
     editBtn.title = t('posts.edit');
     editBtn.textContent = '✏️';
 
@@ -204,7 +199,6 @@ function createPostCard(post, index) {
     delBtn.className = 'panel-icon-button';
     delBtn.dataset.act = 'del';
     delBtn.dataset.file = post.filename || '';
-    delBtn.setAttribute('aria-label', t('posts.deleteAria', { title: post.title || '' }));
     delBtn.title = t('posts.delete');
     delBtn.textContent = '🗑️';
 
@@ -279,8 +273,7 @@ function updateFullscreenButton() {
   const fullscreenButton = document.querySelector('#fullscreen-toggle');
   if (!fullscreenButton) return;
   const active = Boolean(document.fullscreenElement);
-  fullscreenButton.setAttribute('aria-pressed', String(active));
-  fullscreenButton.setAttribute('aria-label', active ? t('home.exitFullscreen') : t('home.enterFullscreen'));
+  fullscreenButton.title = active ? t('home.exitFullscreen') : t('home.enterFullscreen');
 }
 
 /** 语言切换后，重渲染已缓存的文章数据和受状态影响的动态文案 */
@@ -302,10 +295,8 @@ function updateLanguageContent() {
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'panel-icon-button';
-      retry.setAttribute('aria-label', t('posts.retry'));
       retry.title = t('posts.retry');
       const span = document.createElement('span');
-      span.setAttribute('aria-hidden', 'true');
       span.textContent = '↻';
       retry.append(span);
       retry.addEventListener('click', () => loadPosts(true));
@@ -521,7 +512,6 @@ function loadPosts(force = false) {
     renderListStatusKey('posts.loading');
     list?.querySelector('.post-list-status')?.classList.add('is-loading');
   }
-  list?.setAttribute('aria-busy', 'true');
   const generation = listGeneration;
   listLoadPromise = Promise.resolve().then(() => force ? fetchLatestIndex() : Gist.getIndex()).then(idx => {
     if (generation !== listGeneration) return;
@@ -555,10 +545,8 @@ function loadPosts(force = false) {
         const retry = document.createElement('button');
         retry.type = 'button';
         retry.className = 'panel-icon-button';
-        retry.setAttribute('aria-label', t('posts.retry'));
         retry.title = t('posts.retry');
         const span = document.createElement('span');
-        span.setAttribute('aria-hidden', 'true');
         span.textContent = '↻';
         retry.append(span);
         retry.addEventListener('click', () => loadPosts(true));
@@ -567,7 +555,6 @@ function loadPosts(force = false) {
     }
   }).finally(async () => {
     await finishRefreshFeedback(refresh, refreshDeadline);
-    list?.removeAttribute('aria-busy');
     listLoadPromise = null;
     if (generation !== listGeneration && document.querySelector('#slide-stage')?.dataset.view === 'article') loadPosts();
   });
@@ -686,12 +673,6 @@ function updateClock() {
   // 检查时钟元素是否存在
   if (!clockEl) return;
 
-  clockEl.setAttribute('aria-label', t('time.clockAria', {
-    hours: hours,
-    minutes: minutes,
-    seconds: seconds
-  }));
-
   if (prevTimeStr === '' || clockEl.children.length !== timeStr.length) {
     clockEl.innerHTML = timeStr.split('').map(char => char === ':'
       ? '<span class="clock-separator">:</span>'
@@ -772,16 +753,11 @@ function updateDayProgress(date) {
   const percent = Math.min(100, (elapsed / total) * 100);
   const percentValue = percent.toFixed(2);
 
-  const bar = document.getElementById('day-progress');
   const fill = document.getElementById('day-progress-fill');
   const text = document.getElementById('day-progress-text');
 
   if (fill) fill.style.width = `${percent.toFixed(2)}%`;
   if (text) text.textContent = t('time.dayProgress', { elapsed, total, percent: percentValue });
-  if (bar) {
-    bar.setAttribute('aria-valuenow', String(percentValue));
-    bar.setAttribute('aria-valuetext', t('time.dayProgressValue', { elapsed, total, percent: percentValue }));
-  }
 }
 
 /** 语言切换后立即刷新依赖当前 locale 的时间与进度文案 */
@@ -1030,7 +1006,7 @@ function togglePage(pageName, focus = true) {
     const page = document.getElementById(id);
     const active = id === pageName;
     page.inert = !active;
-    page.setAttribute('aria-hidden', String(!active));
+    page.classList.toggle('is-hidden', !active);
   });
   updateSlideNavigation();
   if (focus) {

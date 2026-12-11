@@ -10,13 +10,13 @@
     <title data-i18n="meta.siteTitle">baaaaaaaaad(9A认证)</title>
     <link rel="icon" href="res/icon/rainbow.png" type="image/png">
     <style>
-        #slide-stage > .page[aria-hidden="true"] { visibility: hidden; }
+        #slide-stage > .page.is-hidden { visibility: hidden; }
     </style>
     <link rel="stylesheet" href="res/css/index.css">
 </head>
 
 <body class="dark-mode">
-   <video id="rain-background" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>
+   <video id="rain-background" muted playsinline loop preload="none" tabindex="-1"></video>
    <audio id="rain-audio" loop preload="none" src="res/audio/rain.mp3"></audio>
    <audio id="music-audio" preload="none" src="https://www.yueting.net/server/1/677188022.mp3"></audio>
 
@@ -24,11 +24,11 @@
     <main class="content-container page" id="main-page" tabindex="-1">
         <h1 class="sr-only" data-i18n="meta.siteTitle">baaaaaaaaad(9A认证)</h1>
         <!-- 时钟 -->
-        <div class="clock" id="clock" role="img" aria-label="当前时间" aria-live="off" data-i18n-aria-label="home.clockAria"></div>
+        <div class="clock" id="clock"></div>
         <!-- 日期与今日进度 -->
         <div class="date-block">
             <div class="date" id="date"></div>
-            <div class="day-progress" id="day-progress" role="progressbar" aria-label="今日进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria-label="home.dayProgressAria" hidden>
+            <div class="day-progress" id="day-progress" hidden>
                 <div class="day-progress-track">
                     <div class="day-progress-fill" id="day-progress-fill"></div>
                 </div>
@@ -38,69 +38,69 @@
     </main>
 
 
-    <nav class="slide-navigation" aria-label="页面导航" data-i18n-aria-label="home.pageNav">
-        <button type="button" id="rain-audio-toggle" aria-label="播放雨声" aria-pressed="false" data-i18n-aria-label="home.playRain">🔊</button>
-        <button type="button" id="music-toggle" aria-label="播放音乐" aria-pressed="false" data-i18n-aria-label="home.playMusic">🎵</button>
-        <button type="button" id="admin-toggle" aria-label="向左进入管理页" data-i18n-aria-label="home.enterAdmin" data-i18n-title="home.enterAdmin">⬅️</button>
-        <button type="button" id="fullscreen-toggle" aria-label="进入全屏" aria-pressed="false" data-i18n-aria-label="home.enterFullscreen" data-i18n-title="home.enterFullscreen">⬆️</button>
-        <button type="button" data-slide="article" aria-controls="article-page" aria-label="进入文章列表" data-i18n-aria-label="home.enterArticles" data-i18n-title="home.enterArticles">⬇️</button>
-        <button type="button" data-slide="search" aria-controls="search-page" aria-label="进入搜索" data-i18n-aria-label="home.enterSearch" data-i18n-title="home.enterSearch">➡️</button>
-        <button type="button" id="language-toggle" aria-label="切换语言" title="切换语言" data-i18n-aria-label="nav.switchLanguage" data-i18n-title="nav.switchLanguage"><span data-lang-label>🔤</span></button>
+    <nav class="slide-navigation">
+        <button type="button" id="rain-audio-toggle">🔊</button>
+        <button type="button" id="music-toggle">🎵</button>
+        <button type="button" id="admin-toggle" title="向左进入管理页" data-i18n-title="home.enterAdmin">⬅️</button>
+        <button type="button" id="fullscreen-toggle" title="进入全屏" data-i18n-title="home.enterFullscreen">⬆️</button>
+        <button type="button" data-slide="article" title="进入文章列表" data-i18n-title="home.enterArticles">⬇️</button>
+        <button type="button" data-slide="search" title="进入搜索" data-i18n-title="home.enterSearch">➡️</button>
+        <button type="button" id="language-toggle" title="切换语言" data-i18n-title="nav.switchLanguage"><span data-lang-label>🔤</span></button>
     </nav>
 
 
-    <section class="page search-page" id="search-page" aria-label="搜索" tabindex="-1" inert aria-hidden="true" data-i18n-aria-label="home.search">
-        <button class="back-home-button" data-slide="home" aria-label="返回首页" title="返回首页" data-i18n-aria-label="home.backHome" data-i18n-title="home.backHome">⬅️</button>
+    <section class="page search-page is-hidden" id="search-page" tabindex="-1" inert>
+        <button class="back-home-button" data-slide="home" title="返回首页" data-i18n-title="home.backHome">⬅️</button>
         <div class="search-container" id="search-container">
             <div class="search-bar">
                 <input type="text" id="search-input" placeholder="搜索..." class="search-input" data-i18n-placeholder="home.searchPlaceholder">
-                <div class="search-engines" id="searchEnginesContainer" role="group" aria-label="搜索引擎选择" data-i18n-aria-label="home.searchEngines">
-                    <a id="bing-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon" aria-label="使用Bing搜索" data-i18n-aria-label="home.useBing"><img src="res/icon/bing-color.svg" alt="Bing" class="search-engine-img"></a>
-                    <a id="baidu-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon" aria-label="使用百度搜索" data-i18n-aria-label="home.useBaidu"><img src="res/icon/baidu-color.svg" alt="Baidu" class="search-engine-img"></a>
-                    <a id="google-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon" aria-label="使用Google搜索" data-i18n-aria-label="home.useGoogle"><img src="res/icon/google-color.svg" alt="Google" class="search-engine-img"></a>
+                <div class="search-engines" id="searchEnginesContainer">
+                    <a id="bing-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon"><img src="res/icon/bing-color.svg" alt="Bing" class="search-engine-img"></a>
+                    <a id="baidu-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon"><img src="res/icon/baidu-color.svg" alt="Baidu" class="search-engine-img"></a>
+                    <a id="google-search" role="button" tabindex="0" draggable="true" target="_blank" rel="noopener noreferrer" class="search-engine-icon"><img src="res/icon/google-color.svg" alt="Google" class="search-engine-img"></a>
                 </div>
             </div>
         </div>
     </section>
 
-<div class="page" id="article-page" tabindex="-1" inert aria-hidden="true">
-    <button class="back-home-button" data-slide="home" aria-label="返回首页" title="返回首页" data-i18n-aria-label="home.backHome" data-i18n-title="home.backHome"><span aria-hidden="true">⬆️</span></button>
+<div class="page is-hidden" id="article-page" tabindex="-1" inert>
+    <button class="back-home-button" data-slide="home" title="返回首页" data-i18n-title="home.backHome"><span>⬆️</span></button>
     <div id="nav-container">
-        <nav class="nav-bar" aria-label="文章列表导航" data-i18n-aria-label="home.articleNav">
+        <nav class="nav-bar">
         </nav>
     </div>
         <header class="article-header">
-            <div class="controls" role="search">
-                <select id="tag" aria-label="按标签筛选文章" data-i18n-aria-label="home.filterByTag"></select>
-                <input id="q" type="text" placeholder="搜索标题/标签/摘要" aria-label="搜索文章" data-i18n-aria-label="home.searchArticles" data-i18n-placeholder="home.searchTitleSummaryTags">
+            <div class="controls">
+                <select id="tag"></select>
+                <input id="q" type="text" placeholder="搜索标题/标签/摘要" data-i18n-placeholder="home.searchTitleSummaryTags">
                 <label class="draft-toggle" id="draft-toggle" hidden><input id="show-drafts" type="checkbox"> <span data-i18n="home.showDrafts">显示草稿</span></label>
-                <span id="refresh-info" class="refresh-info" role="status" aria-live="polite"></span>
-                <button id="refresh-posts" class="panel-icon-button" type="button" aria-label="刷新文章列表" title="刷新文章列表" data-i18n-aria-label="home.refreshArticles" data-i18n-title="home.refreshArticles"><span aria-hidden="true">↻</span></button>
+                <span id="refresh-info" class="refresh-info"></span>
+                <button id="refresh-posts" class="panel-icon-button" type="button" title="刷新文章列表" data-i18n-title="home.refreshArticles"><span>↻</span></button>
             </div>
         </header>
-        <section class="article-list-main" aria-label="文章列表" data-i18n-aria-label="home.articleList">
-            <ul id="post-list" aria-label="文章列表" data-i18n-aria-label="home.articleList"></ul>
+        <section class="article-list-main">
+            <ul id="post-list"></ul>
             <div class="controls pagination-controls">
-<button id="prev" aria-label="上一页" title="上一页" data-i18n-aria-label="home.prevPage" data-i18n-title="home.prevPage">◀</button>
-<div id="pagination" class="meta" aria-live="polite"></div>
-<button id="next" aria-label="下一页" title="下一页" data-i18n-aria-label="home.nextPage" data-i18n-title="home.nextPage">▶</button>
+<button id="prev" title="上一页" data-i18n-title="home.prevPage">◀</button>
+<div id="pagination" class="meta"></div>
+<button id="next" title="下一页" data-i18n-title="home.nextPage">▶</button>
             </div>
         </section>
-        <div id="list-toast" role="status" aria-live="polite"></div>
+        <div id="list-toast"></div>
     </div>
 
-<section class="page" id="admin-page" aria-label="文章管理" tabindex="-1" inert aria-hidden="true" data-i18n-aria-label="admin.page">
-    <button class="back-home-button" data-slide="home" aria-label="返回首页" title="返回首页" data-i18n-aria-label="home.backHome" data-i18n-title="home.backHome"><span aria-hidden="true">➡️</span></button>
+<section class="page is-hidden" id="admin-page" tabindex="-1" inert>
+    <button class="back-home-button" data-slide="home" title="返回首页" data-i18n-title="home.backHome"><span>➡️</span></button>
     <header class="admin-header">
-            <section class="admin-panel" aria-labelledby="pat-heading">
+            <section class="admin-panel">
                 <div class="admin-panel-heading"><h2 id="pat-heading" data-i18n="admin.credentials">凭据设置 · PAT - gist 权限</h2></div>
                 <div class="controls pat-controls">
-                    <div class="pat-input-wrapper"><input id="pat" type="password" autocomplete="off" spellcheck="false" aria-labelledby="pat-heading" data-i18n-placeholder="admin.patPlaceholder"><button id="pat-toggle" class="pat-toggle" type="button" aria-label="显示 PAT" title="显示 PAT" data-i18n-aria-label="admin.showPat" data-i18n-title="admin.showPat">👁</button></div><button id="pat-clear" type="button" aria-label="清除" title="清除" data-i18n-aria-label="admin.clear" data-i18n-title="admin.clear">❌</button>
+                    <div class="pat-input-wrapper"><input id="pat" type="password" autocomplete="off" spellcheck="false" data-i18n-placeholder="admin.patPlaceholder"><button id="pat-toggle" class="pat-toggle" type="button" title="显示 PAT" data-i18n-title="admin.showPat">👁</button></div><button id="pat-clear" type="button" title="清除" data-i18n-title="admin.clear">❌</button>
                 </div>
             </section>
         </header>
         <div class="admin-content">
-            <section class="admin-panel" aria-labelledby="editor-heading">
+            <section class="admin-panel">
                 <div class="admin-panel-heading"><h2 id="editor-heading" data-i18n="admin.editorHeading">新建/编辑文章</h2></div>
                 <div class="admin-form-grid">
                     <label class="admin-field"><span class="admin-field-label" data-i18n="admin.title">标题</span><input id="title" type="text"></label>
@@ -109,11 +109,11 @@
                     <label class="admin-field"><span class="admin-field-label" data-i18n="admin.status">状态</span><select id="status"><option value="published">published</option><option value="draft">draft</option></select></label>
                     <label class="admin-field admin-col-span"><span class="admin-field-label" data-i18n="admin.summary">摘要</span><input id="summary" type="text"></label>
                     <label class="admin-field admin-col-span admin-body-field"><span class="admin-field-label" data-i18n="admin.body">正文（Markdown）</span><textarea id="body" rows="16"></textarea></label>
-                    <div class="admin-form-actions admin-col-span"><button id="clear-form" type="button" aria-label="清空表单" title="清空表单" data-i18n-aria-label="admin.clearForm" data-i18n-title="admin.clearForm">🧹</button><button id="save-bottom" class="admin-primary" type="button" aria-label="保存文章" title="保存文章" data-i18n-aria-label="admin.save" data-i18n-title="admin.save">💾</button></div>
+                    <div class="admin-form-actions admin-col-span"><button id="clear-form" type="button" title="清空表单" data-i18n-title="admin.clearForm">🧹</button><button id="save-bottom" class="admin-primary" type="button" title="保存文章" data-i18n-title="admin.save">💾</button></div>
                 </div>
             </section>
         </div>
-        <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div id="toast"></div>
     </section>
     </div>
     <script type="module" src="res/js/index.js"></script>

@@ -877,7 +877,6 @@ body.admin-page {
 
 @media (hover: hover) {
     .slide-navigation button:not(:disabled):hover,
-    .slide-navigation a:not([aria-disabled="true"]):hover,
     .slide-navigation button:focus-visible {
         transform: scale(1.12);
     }

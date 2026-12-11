@@ -6,7 +6,7 @@ const PAGES = {
 };
 
 function themeButton(title) {
-  return `<button id="theme-toggle" class="navigation-icon" aria-label="${t('nav.switchTheme')}" aria-pressed="false" title="${title}"><span class="light-icon">🌞</span><span class="dark-icon">🌙</span></button>`;
+  return `<button id="theme-toggle" class="navigation-icon" title="${title}"><span class="light-icon">🌞</span><span class="dark-icon">🌙</span></button>`;
 }
 
 function floatingItem(name, page) {
@@ -21,7 +21,7 @@ function renderFloating(page) {
   const classes = ['navigation-container'];
   if (config.horizontal) classes.push('nav--horizontal');
   const items = config.items.map(name => floatingItem(name, page)).join('');
-  return `<nav class="${classes.join(' ')}" aria-label="${t('nav.siteNav')}">${items}</nav>`;
+  return `<nav class="${classes.join(' ')}">${items}</nav>`;
 }
 
 /** 按页面渲染导航，需在初始化主题前调用 */

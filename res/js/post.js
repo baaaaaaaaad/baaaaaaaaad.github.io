@@ -126,7 +126,6 @@ function showError(title, message) {
 
   const contentEl = document.querySelector('#content');
   if (contentEl) {
-    contentEl.removeAttribute('aria-busy');
     contentEl.textContent = message;
   }
 
@@ -262,7 +261,6 @@ async function main() {
   if (result.stale) showCacheNotice();
   const body = normalizeLeadingTitle(stripFrontMatter(md), title);
   contentEl.innerHTML = DOMPurify.sanitize(marked.parse(body));
-  contentEl.removeAttribute('aria-busy');
 
   // 评论不参与文章渲染链路；第三方加载失败也不影响正文和导航。
   if (post.id) initGiscus(post.id);

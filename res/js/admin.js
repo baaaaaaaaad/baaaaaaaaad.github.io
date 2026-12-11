@@ -62,8 +62,7 @@ function toastKey(key, params = {}, type = 'info') {
     return;
   }
   toastEl.dataset.type = type;
-  toastEl.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
-  // 先清空再写入，确保相同文案也会被 aria-live 重新播报
+  // 先清空再写入，确保相同文案也会重新渲染
   toastEl.textContent = '';
   setTimeout(() => { toastEl.textContent = text; }, 0);
   toastEl.style.opacity = 1;
@@ -136,9 +135,7 @@ function setSavingUi(active) {
   if (!btn) return;
   btn.disabled = active;
   btn.textContent = active ? '⏳' : '💾';
-  const label = active ? t('admin.saving') : t('admin.save');
-  btn.setAttribute('aria-label', label);
-  btn.title = label;
+  btn.title = active ? t('admin.saving') : t('admin.save');
 }
 
 /**
@@ -310,7 +307,6 @@ function bindToolbar() {
       const isHidden = patInput.type === 'password';
       patInput.type = isHidden ? 'text' : 'password';
       const label = isHidden ? t('admin.hidePat') : t('admin.showPat');
-      patToggle.setAttribute('aria-label', label);
       patToggle.title = label;
       patToggle.textContent = isHidden ? '🙈' : '👁';
     });

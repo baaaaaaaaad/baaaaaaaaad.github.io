@@ -5,8 +5,6 @@
     "siteKeywords": "blog,tech,life"
   },
   "nav": {
-    "siteNav": "Site navigation",
-    "switchTheme": "Switch theme",
     "clickSwitchTheme": "Click to switch theme",
     "switchLanguage": "Switch language"
   },
@@ -15,13 +13,8 @@
     "postFileMissing": "Article file not found: {filename}"
   },
   "home": {
-    "pageNav": "Page navigation",
-    "clockAria": "Current time",
-    "dayProgressAria": "Day progress",
     "playRain": "Play rain sound",
     "muteRain": "Mute rain sound",
-    "playMusic": "Play music",
-    "pauseMusic": "Pause music",
     "enterAdmin": "Go left to admin",
     "enterFullscreen": "Enter fullscreen",
     "exitFullscreen": "Exit fullscreen",
@@ -30,17 +23,9 @@
     "backHome": "Back to home",
     "search": "Search",
     "searchPlaceholder": "Search...",
-    "searchEngines": "Search engine selection",
-    "useBing": "Search with Bing",
-    "useBaidu": "Search with Baidu",
-    "useGoogle": "Search with Google",
-    "articleNav": "Article list navigation",
-    "filterByTag": "Filter articles by tag",
-    "searchArticles": "Search articles",
     "searchTitleSummaryTags": "Search title/tags/summary",
     "showDrafts": "Show drafts",
     "refreshArticles": "Refresh article list",
-    "articleList": "Article list",
     "prevPage": "Previous page",
     "nextPage": "Next page"
   },
@@ -56,8 +41,6 @@
     "draftBadge": "Draft",
     "edit": "Edit",
     "delete": "Delete",
-    "editAria": "Edit {title}",
-    "deleteAria": "Delete {title}",
     "created": "Created {time}",
     "updated": "Updated {time}",
     "editFailed": "Failed to edit: {message}",
@@ -71,7 +54,6 @@
     "loading": "⏳ Loading...",
     "commentsLoading": "Comments are loading",
     "commentsError": "Comments are temporarily unavailable, but the article is still readable.",
-    "articleNav": "Article navigation",
     "prevPost": "Previous",
     "nextPost": "Next",
     "back": "Back to articles",
@@ -87,7 +69,6 @@
     "cacheNotice": "Network unavailable. Showing the most recently cached content."
   },
   "admin": {
-    "page": "Article admin",
     "credentials": "Credentials · PAT - gist scope",
     "patPlaceholder": "Enter PAT (gist scope only)",
     "patSavedPlaceholder": "Saved (clear to edit)",
@@ -120,9 +101,7 @@
     "hintOld": "Legacy articles are located by slug. Filename is fixed as \"{filename}\", so changing the slug will break the old link."
   },
   "time": {
-    "clockAria": "Current time {hours}:{minutes}:{seconds}",
-    "dayProgress": "{elapsed} / {total} = {percent}%",
-    "dayProgressValue": "{elapsed} of {total} seconds elapsed today, {percent} percent"
+    "dayProgress": "{elapsed} / {total} = {percent}%"
   },
   "language": {
     "targetZh": "中",
