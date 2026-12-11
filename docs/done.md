@@ -2,6 +2,19 @@
 
 > 从待办文档迁移的已完成、已关闭事项；未完成项仍保留在原文件。近期工作按日期记录。
 
+## 文章缓存第一阶段整改（2026-12-11）
+
+- [x] **写操作强制读取最新索引，不复用阅读缓存**：`fetchLatestIndex()` 绕过 IndexedDB 和 HTTP 索引缓存；保存、删除前及写入方法内部均使用最新数据。远端新增文章后旧标签页编辑保存，PATCH 保留新增条目。
+- [x] **正文缓存比对 `updated_at` 并先更新后渲染**：索引和正文同时检查 TTL 与版本；版本变化重新获取 Markdown，网络失败且有旧副本时显示缓存并提示。
+- [x] **详情页缓存优先、按需联网**：`post.js` 不再先请求 Gist API；索引和正文有效时零文章数据请求，冷启动或版本变化才读取固定 raw 地址。A → B → A 受控验证通过。
+- [x] **列表手动刷新绕过阅读缓存**：`force` 路径调用 `fetchLatestIndex()` 并带 `pragma: no-cache`；失败保留旧列表并显示「刷新失败」。
+- [x] **删除未接入的 `refreshIndexIfNeeded()`**：缓存模块重写为 `loadIndex` / `loadPost` 与 `reconcilePostCaches()`，版本变化只让目标文章按需重新获取，避免批量预取。
+- [x] **同步 Service Worker 部署链路**：`static-v70` 更新版本，并把 `res/js/cache.js` 加入 `STATIC_ASSETS`。
+- [x] **修复缓存异步可靠性**：LRU 更新、淘汰、失效及删除均等待 IndexedDB 事务完成并捕获异常，缓存失败不影响在线阅读或已成功的远端写入。
+- [x] **同浏览器写入后跨标签失效**：`localStorage` 的 `storage` 事件与 `BroadcastChannel` 双通道通知；其他标签页索引缓存失效并在文章面板自动重载。
+- [x] **同步关联文档**：更新 [discuss.md](discuss.md)、[features.md](features.md)、[data.md](data.md)、[performance.md](performance.md)、[file-structure.md](file-structure.md) 与 [verification.md](verification.md)，明确缓存命中条件、写入边界和剩余限制。
+- [x] **按验收清单执行受控浏览器验证**：冷/热缓存、版本变化、断网缓存回退、手动刷新及失败、远端新增文章不丢失、跨标签失效、语言包与 JavaScript 语法检查均通过；真实 PAT 写入、线上 SW 接管、真实断网和移动设备未覆盖。
+
 ## 扩展与优化
 
 - [x] 讨论: 全屏时首页时间放大, 日期和进度缩后右对应时间（2026-12-08）：全屏时 `#main-page` 改为 grid 布局，日期块宽度跟随时钟并右对齐，今日进度条保持 `max-width: min(240px, 40vw)` 贴右，时钟、日期、进度条右边缘完全对齐；非全屏布局保持居中不变，同步兼容 `html:-webkit-full-screen`。

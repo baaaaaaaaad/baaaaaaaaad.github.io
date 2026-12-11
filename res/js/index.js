@@ -1,7 +1,8 @@
 // 首页逻辑：文章列表、时钟、搜索与页面切换。
 // 详情页与管理页分别由 post.js、admin.js 加载，三者共享 config.js 与 gist.js。
 import { CONFIG } from './config.js';
-import { Gist, Util } from './gist.js';
+import { Gist, Util, fetchLatestIndex } from './gist.js';
+import { watchCacheChanges } from './cache.js';
 import { startRefreshFeedback, finishRefreshFeedback, updateRefreshTime } from './refresh-feedback.js';
 import { initI18n, t, getLocale } from './i18n.js';
 
@@ -457,6 +458,13 @@ document.addEventListener('admin-posts-changed', () => {
   listFailed = false;
 });
 
+watchCacheChanges(() => {
+  listGeneration++;
+  listLoaded = false;
+  listFailed = false;
+  if (document.querySelector('#slide-stage')?.dataset.view === 'article') loadPosts();
+});
+
 function loadPosts(force = false) {
   if (listLoadPromise) return listLoadPromise;
   if (listLoaded && !force) return null;
@@ -473,7 +481,7 @@ function loadPosts(force = false) {
   }
   list?.setAttribute('aria-busy', 'true');
   const generation = listGeneration;
-  listLoadPromise = Promise.resolve().then(() => Gist.getIndex()).then(idx => {
+  listLoadPromise = Promise.resolve().then(() => force ? fetchLatestIndex() : Gist.getIndex()).then(idx => {
     if (generation !== listGeneration) return;
     const previous = { ...state };
     try {

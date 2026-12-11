@@ -17,6 +17,7 @@
 │  └─ js/
 │     ├─ config.js            # 导出 CONFIG（GIST_ID / OWNER / SITE_* / PAGE_SIZE）
 │     ├─ gist.js              # GitHub API 封装、Mock 数据、Gist、Util
+│     ├─ cache.js             # IndexedDB 索引/正文缓存、LRU 淘汰与跨标签失效
 │     ├─ i18n.js              # 语言初始化与取值（initI18n / t / getLang / getLocale / getGiscusLang）
 │     ├─ index.js             # 首页入口：时钟、背景、搜索、文章列表（含编辑/删除入口）与面板切换
 │     ├─ post.js              # 详情页入口：渲染 Markdown、元信息与上下篇导航
@@ -32,7 +33,7 @@
 └─ .gitignore
 ```
 
-`config.js` 与 `gist.js` 是各页面入口共享的数据模块；详情页使用 `theme.js`。`i18n.js` 被所有页面入口导入，必须在渲染界面之前 `await initI18n()`。修改数据行为时还需检查调用方和 Mock 分支。
+`config.js`、`gist.js` 与 `cache.js` 是各页面入口共享的数据模块；详情页使用 `theme.js`。`i18n.js` 被所有页面入口导入，必须在渲染界面之前 `await initI18n()`。修改数据行为时还需检查调用方和 Mock 分支。
 
 页面加载关系：
 

@@ -7,7 +7,18 @@
 // 安全注意：不要在源码里硬编码 token，管理页会让用户粘贴 PAT 到 localStorage。
 import { CONFIG } from './config.js';
 import { t } from './i18n.js';
-import { getIndexCache, setIndexCache, getPostCache, setPostCache, invalidateIndexCache, deletePostCache } from './cache.js';
+import {
+  getIndexCache,
+  setIndexCache,
+  getPostCache,
+  setPostCache,
+  touchPostCache,
+  invalidateIndexCache,
+  deletePostCache,
+  reconcilePostCaches,
+  notifyCacheChanged,
+  watchCacheChanges
+} from './cache.js';
 
 const API_BASE = 'https://api.github.com';
 
@@ -19,6 +30,14 @@ let gistCacheTime = 0;
 function setGistCache(gist) {
   gistCache = gist;
   gistCacheTime = Date.now();
+}
+
+function rawUrl(filename) {
+  return `https://gist.githubusercontent.com/${encodeURIComponent(CONFIG.OWNER)}/${encodeURIComponent(CONFIG.GIST_ID)}/raw/${encodeURIComponent(filename)}`;
+}
+
+function freshFetchOptions(nocache = false) {
+  return nocache ? { cache: 'no-store', headers: { pragma: 'no-cache' } } : {};
 }
 
 // Mock 数据开关 - 设置为 true 时使用本地模拟数据
@@ -108,10 +127,60 @@ async function fetchText(url, opts = {}) {
 }
 
 /** GET raw JSON：fetch + ensureOK + parse，用于 raw_url 的 index.json */
-async function fetchRawJSON(url) {
-  const res = await fetch(url);
+async function fetchRawJSON(url, nocache = false) {
+  const res = await fetch(url, freshFetchOptions(nocache));
   await ensureOK(res);
   return res.json();
+}
+
+async function fetchFreshIndex(nocache = false) {
+  return fetchRawJSON(rawUrl('index.json'), nocache);
+}
+
+async function fetchFreshPost(filename) {
+  return fetchText(rawUrl(filename), freshFetchOptions());
+}
+
+/** 写入前或手动刷新使用：绕过阅读缓存，直接读取最新索引 */
+export async function fetchLatestIndex() {
+  const cache = await getIndexCache(CONFIG.GIST_ID);
+  const index = await fetchFreshIndex(true);
+  await reconcilePostCaches(CONFIG.GIST_ID, cache?.index, index);
+  await setIndexCache(CONFIG.GIST_ID, index);
+  return index;
+}
+
+/** 阅读入口：有效缓存直接返回；过期或缺失时联网，网络失败则回退可用缓存并标记 */
+async function loadIndex({ staleIfError = true } = {}) {
+  const cached = await getIndexCache(CONFIG.GIST_ID);
+  if (cached && !cached.expired) return { index: cached.index, stale: false };
+  try {
+    const index = await fetchFreshIndex();
+    await reconcilePostCaches(CONFIG.GIST_ID, cached?.index, index);
+    await setIndexCache(CONFIG.GIST_ID, index);
+    return { index, stale: false };
+  } catch (error) {
+    if (staleIfError && cached?.index) return { index: cached.index, stale: true };
+    throw error;
+  }
+}
+
+/** 阅读入口：正文版本和 TTL 均有效才命中；否则联网，网络失败可显示最近副本 */
+async function loadPost(post, { staleIfError = true } = {}) {
+  const cached = await getPostCache(CONFIG.GIST_ID, post.filename);
+  const versionMatches = cached && (cached.updatedAt || '') === (post.updated_at || '');
+  if (cached && !cached.expired && versionMatches) {
+    await touchPostCache(CONFIG.GIST_ID, post.filename);
+    return { content: cached.content, stale: false };
+  }
+  try {
+    const content = await fetchFreshPost(post.filename);
+    await setPostCache(CONFIG.GIST_ID, post.filename, content, post.updated_at);
+    return { content, stale: false };
+  } catch (error) {
+    if (staleIfError && cached?.content) return { content: cached.content, stale: true };
+    throw error;
+  }
 }
 
 export const Gist = {
@@ -144,39 +213,36 @@ export const Gist = {
     return gist;
   },
 
+  /** 阅读入口：索引缓存有效时零网络请求，失效时联网并允许旧索引回退 */
+  async getIndexSnapshot() {
+    return loadIndex();
+  },
+
+  /** 阅读入口：正文版本和 TTL 均有效才命中；否则联网并允许旧正文回退 */
+  async getArticleContent(post) {
+    return loadPost(post);
+  },
+
   /** 读取 index.json 的内容（优先用 raw_url 减少 API 配额消耗） */
-  async getIndex(gist = null) {
+  async getIndex(options = {}) {
     if (USE_MOCK_DATA) {
       return MOCK_DATA.index;
     }
-    gist = gist || await this.getGist();
-    const cached = await getIndexCache(CONFIG.GIST_ID);
-    if (cached && !cached.expired) return cached.index;
-    const idx = gist.files['index.json'];
-    if (!idx) throw new Error(t('errors.indexMissing'));
-    const index = await fetchRawJSON(idx.raw_url);
-    await setIndexCache(CONFIG.GIST_ID, index);
-    return index;
+    if (options.force) return fetchLatestIndex();
+    return (await loadIndex()).index;
   },
 
   /** 根据文件名读取 Markdown 原文 */
-  async getPostFile(filename, gist = null) {
+  async getPostFile(filename, post = null) {
     if (USE_MOCK_DATA) {
       if (!MOCK_DATA.posts[filename]) {
         throw new Error(t('errors.postFileMissing', { filename }));
       }
       return MOCK_DATA.posts[filename];
     }
-    gist = gist || await this.getGist();
-    const f = gist.files[filename];
-    if (!f) throw new Error(t('errors.postFileMissing', { filename }));
-    const cached = await getPostCache(CONFIG.GIST_ID, filename);
-    if (cached && !cached.expired) return cached.content;
-    const content = f.truncated === false && typeof f.content === 'string' ? f.content : await fetchText(f.raw_url);
-    const index = await this.getIndex(gist);
-    const meta = index.posts?.find(post => post.filename === filename);
-    if (meta) await setPostCache(CONFIG.GIST_ID, filename, content, meta.updated_at);
-    return content;
+    const meta = post || (await this.getIndex()).posts?.find(item => item.filename === filename);
+    if (!meta) throw new Error(t('errors.postFileMissing', { filename }));
+    return (await loadPost(meta)).content;
   },
 
   /**
@@ -184,7 +250,7 @@ export const Gist = {
    * - 写入（或覆盖）对应的 .md 文件
    * - 同时把 index.json 用 indexUpdater(index) 变换后回写
    */
-  async upsertPost({ filename, markdown, indexUpdater, gist = null, index = null }) {
+  async upsertPost({ filename, markdown, indexUpdater, gist = null }) {
     if (USE_MOCK_DATA) {
       // 更新模拟数据
       MOCK_DATA.posts[filename] = markdown;
@@ -209,7 +275,7 @@ export const Gist = {
     const idxFile = gist.files['index.json'];
     if (!idxFile) throw new Error(t('errors.indexMissing'));
 
-    const currentIndex = index || await fetchRawJSON(idxFile.raw_url);
+    const currentIndex = await fetchLatestIndex();
     const newIndex = indexUpdater(currentIndex);
 
     const body = {
@@ -233,6 +299,7 @@ export const Gist = {
     setGistCache(await res.json());
     await invalidateIndexCache(CONFIG.GIST_ID);
     await deletePostCache(CONFIG.GIST_ID, filename);
+    notifyCacheChanged();
     return gistCache;
   },
 
@@ -241,7 +308,7 @@ export const Gist = {
    * - 在 PATCH body.files 中把该文件名设为 null
    * - 同时把 index.json 按 indexUpdater(index) 变换后回写
    */
-  async deletePost({ filename, indexUpdater, gist = null, index = null }) {
+  async deletePost({ filename, indexUpdater, gist = null }) {
     if (USE_MOCK_DATA) {
       // 删除模拟数据
       delete MOCK_DATA.posts[filename];
@@ -263,7 +330,7 @@ export const Gist = {
     const idxFile = gist.files['index.json'];
     if (!idxFile) throw new Error(t('errors.indexMissing'));
 
-    const currentIndex = index || await fetchRawJSON(idxFile.raw_url);
+    const currentIndex = await fetchLatestIndex();
     const newIndex = indexUpdater(currentIndex);
 
     const body = {
@@ -286,9 +353,12 @@ export const Gist = {
     setGistCache(await res.json());
     await invalidateIndexCache(CONFIG.GIST_ID);
     await deletePostCache(CONFIG.GIST_ID, filename);
+    notifyCacheChanged();
     return gistCache;
   }
 };
+
+watchCacheChanges(() => invalidateIndexCache(CONFIG.GIST_ID));
 
 /** 小工具集合：slug 化、ISO 时间、文件名、Front Matter 组装 */
 export const Util = {

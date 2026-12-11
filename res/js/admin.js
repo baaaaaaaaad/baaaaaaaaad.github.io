@@ -3,7 +3,7 @@
 // - PAT 只保存在浏览器 localStorage，提供保存/清除按钮
 // - 新建：生成文件名 + Front Matter，更新 index.json
 // - 编辑：由首页文章列表调用 openEditor() 回填表单，保存时覆盖同一文件名
-import { Gist, Util } from './gist.js';
+import { Gist, Util, fetchLatestIndex } from './gist.js';
 import { initI18n, t } from './i18n.js';
 
 await initI18n();
@@ -164,7 +164,7 @@ async function upsert(isUpdate, oldFilename) {
   try {
     const now = Util.nowISO();
     // 读取最新索引，用于 ID 查重、旧文章 slug 查重及保留 created_at
-    const index = await Gist.getIndex();
+    const index = await fetchLatestIndex();
     const posts = index.posts || [];
 
     // 旧文章仍按 slug 定位，编辑时必须保持其 slug 非空且唯一；新文章只按 ID 定位。
@@ -211,11 +211,9 @@ async function upsert(isUpdate, oldFilename) {
     // 组装 Front Matter + 正文
     const markdown = Util.buildFrontMatter({ ...meta, ...(id ? { id } : {}), created_at: createdAt, updated_at: now });
 
-    // 复用刚取的最新索引，避免 upsertPost 再读一次
     await Gist.upsertPost({
       filename,
       markdown,
-      index,
       indexUpdater(currentIndex) {
         const list = currentIndex.posts || [];
         const existsIdx = list.findIndex(p => p.filename === filename);

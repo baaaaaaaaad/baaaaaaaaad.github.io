@@ -83,7 +83,8 @@
     "notFoundTitle": "未找到文章",
     "notFoundBody": "这篇文章可能已被删除或尚未发布。",
     "failTitle": "加载失败",
-    "failBody": "文章加载失败，请稍后重试。"
+    "failBody": "文章加载失败，请稍后重试。",
+    "cacheNotice": "网络不可用，正在显示最近一次缓存内容。"
   },
   "admin": {
     "page": "文章管理",

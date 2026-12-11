@@ -1,295 +1,239 @@
-// ÎÄÕÂ»º´æÄ£¿é - Ê¹ÓÃ IndexedDB ´æ´¢
-// Ä¿±ê£ºÊ×´ÎÎ´ÃüÖĞÊ±ÇëÇóÍøÂç£¬³É¹¦ºóĞ´Èë»º´æ£»»º´æÓĞĞ§Ê±Ö±½ÓÏÔÊ¾£¬²»ÔÚÃ¿´Î´ò¿ªÊ±ºóÌ¨ÇëÇó
-// Ë÷ÒıÓĞĞ§ÆÚ 5 ·ÖÖÓ£¬ÕıÎÄÓĞĞ§ÆÚ 24 Ğ¡Ê±£»ÕıÎÄ×î¶à 20 ÆªÇÒ×ÜÁ¿²»³¬¹ıÔ¼ 5 MB£¬ÌÔÌ­×î¾ÃÎ´Ê¹ÓÃµÄÌõÄ¿
+// æ–‡ç« ç¼“å­˜æ¨¡å— - ä½¿ç”¨ IndexedDB å­˜å‚¨
+// é˜…è¯»æœ‰æ•ˆæ—¶ç›´æ¥æ˜¾ç¤ºç¼“å­˜ï¼›ç´¢å¼•æˆ–æ­£æ–‡ç‰ˆæœ¬å˜åŒ–æ—¶æ‰è”ç½‘ï¼›ç®¡ç†é¡µå†™å…¥ä½¿ç”¨ç‹¬ç«‹çš„æœ€æ–°æ•°æ®è¯»å–ã€‚
+// ç´¢å¼•æœ‰æ•ˆæœŸ 5 åˆ†é’Ÿï¼Œæ­£æ–‡æœ‰æ•ˆæœŸ 24 å°æ—¶ï¼›æ­£æ–‡æœ€å¤š 20 ç¯‡ä¸”æ€»é‡ä¸è¶…è¿‡çº¦ 5 MBï¼Œæ·˜æ±°æœ€ä¹…æœªä½¿ç”¨çš„æ¡ç›®ã€‚
 
 const CACHE_DB_NAME = 'gist-blog-cache';
-const CACHE_DB_VERSION = 1;
+const CACHE_DB_VERSION = 2;
 const INDEX_STORE = 'index';
 const POST_STORE = 'posts';
 
-const INDEX_TTL = 5 * 60 * 1000; // 5 ·ÖÖÓ
-const POST_TTL = 24 * 60 * 60 * 1000; // 24 Ğ¡Ê±
-const MAX_POSTS = 20;
-const MAX_TOTAL_SIZE = 5 * 1024 * 1024; // 5 MB
+export const INDEX_TTL = 5 * 60 * 1000;
+export const POST_TTL = 24 * 60 * 60 * 1000;
+export const MAX_POSTS = 20;
+export const MAX_TOTAL_SIZE = 5 * 1024 * 1024;
 
 let dbPromise = null;
 
-/** ³õÊ¼»¯ IndexedDB */
-function initDB() {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
+async function openDatabase() {
+  return new Promise((resolve, reject) => {
     const request = indexedDB.open(CACHE_DB_NAME, CACHE_DB_VERSION);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (event) => {
-      const db = event.target.result;
-      if (!db.objectStoreNames.contains(INDEX_STORE)) {
-        const indexStore = db.createObjectStore(INDEX_STORE, { keyPath: 'gistId' });
-        indexStore.createIndex('cachedAt', 'cachedAt');
-      }
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(INDEX_STORE)) db.createObjectStore(INDEX_STORE, { keyPath: 'gistId' });
       if (!db.objectStoreNames.contains(POST_STORE)) {
-        const postStore = db.createObjectStore(POST_STORE, { keyPath: 'key' });
-        postStore.createIndex('gistId', 'gistId');
-        postStore.createIndex('lastUsed', 'lastUsed');
-        postStore.createIndex('cachedAt', 'cachedAt');
+        const store = db.createObjectStore(POST_STORE, { keyPath: 'key' });
+        store.createIndex('gistId', 'gistId');
+        store.createIndex('lastUsed', 'lastUsed');
       }
     };
+  });
+}
+
+async function getDatabase() {
+  if (!dbPromise) dbPromise = openDatabase().catch(error => {
+    dbPromise = null;
+    throw error;
   });
   return dbPromise;
 }
 
-/** ¼ÆËã×Ö·û´®´óÖÂ×Ö½ÚÊı */
+async function getOptionalDatabase() {
+  try {
+    return await getDatabase();
+  } catch {
+    return null;
+  }
+}
+
+function requestResult(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function transactionDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+  });
+}
+
 function getByteSize(str) {
   return new Blob([str]).size;
 }
 
-/** ¼ì²é´æ´¢ÊÇ·ñ¿ÉÓÃ */
-async function isStorageAvailable() {
+function postKey(gistId, filename) {
+  return `${gistId}:${filename}`;
+}
+
+/** è¿”å›ç´¢å¼•ç¼“å­˜åŠæœ‰æ•ˆæ€§æ ‡è®°ï¼›ä¸ä¸»åŠ¨åˆ·æ–°ç½‘ç»œå†…å®¹ */
+export async function getIndexCache(gistId) {
+  const db = await getOptionalDatabase();
+  if (!db) return null;
   try {
-    await initDB();
-    return true;
+    const tx = db.transaction(INDEX_STORE, 'readonly');
+    const data = await requestResult(tx.objectStore(INDEX_STORE).get(gistId));
+    return data ? { ...data, expired: Date.now() - data.cachedAt > INDEX_TTL } : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** »ñÈ¡Ë÷Òı»º´æ */
-export async function getIndexCache(gistId) {
-  if (!(await isStorageAvailable())) return null;
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(INDEX_STORE, 'readonly');
-    const store = tx.objectStore(INDEX_STORE);
-    const request = store.get(gistId);
-    request.onsuccess = () => {
-      const data = request.result;
-      if (!data) return resolve(null);
-      const now = Date.now();
-      if (now - data.cachedAt > INDEX_TTL) {
-        // Ë÷Òı¹ıÆÚ£¬±ê¼ÇÎªĞèË¢ĞÂµ«ÈÔ·µ»ØÊı¾İ¹©ÀëÏßÊ¹ÓÃ
-        resolve({ ...data, expired: true });
-      } else {
-        resolve(data);
-      }
-    };
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** ÉèÖÃË÷Òı»º´æ */
-export async function setIndexCache(gistId, indexData) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  const data = {
-    gistId,
-    index: indexData,
-    cachedAt: Date.now()
-  };
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(INDEX_STORE, 'readwrite');
-    const store = tx.objectStore(INDEX_STORE);
-    const request = store.put(data);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** Ê¹Ë÷Òı»º´æÊ§Ğ§ */
-export async function invalidateIndexCache(gistId) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(INDEX_STORE, 'readwrite');
-    const store = tx.objectStore(INDEX_STORE);
-    const request = store.delete(gistId);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** »ñÈ¡ÕıÎÄ»º´æ */
-export async function getPostCache(gistId, filename) {
-  if (!(await isStorageAvailable())) return null;
-  const db = await initDB();
-  const key = gistId + ':' + filename;
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readonly');
-    const store = tx.objectStore(POST_STORE);
-    const request = store.get(key);
-    request.onsuccess = () => {
-      const data = request.result;
-      if (!data) return resolve(null);
-      const now = Date.now();
-      if (now - data.cachedAt > POST_TTL) {
-        // ÕıÎÄ¹ıÆÚ£¬±ê¼ÇÎªĞèË¢ĞÂµ«ÈÔ·µ»ØÊı¾İ¹©ÀëÏßÊ¹ÓÃ
-        resolve({ ...data, expired: true });
-      } else {
-        // ¸üĞÂ×îºóÊ¹ÓÃÊ±¼ä£¨LRU£©
-        updatePostLastUsed(key, now);
-        resolve(data);
-      }
-    };
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** ¸üĞÂÕıÎÄ×îºóÊ¹ÓÃÊ±¼ä */
-async function updatePostLastUsed(key, lastUsed) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readwrite');
-    const store = tx.objectStore(POST_STORE);
-    const getRequest = store.get(key);
-    getRequest.onsuccess = () => {
-      const data = getRequest.result;
-      if (data) {
-        data.lastUsed = lastUsed;
-        const putRequest = store.put(data);
-        putRequest.onsuccess = () => resolve();
-        putRequest.onerror = () => reject(putRequest.error);
-      } else {
-        resolve();
-      }
-    };
-    getRequest.onerror = () => reject(getRequest.error);
-  });
-}
-
-/** ÉèÖÃÕıÎÄ»º´æ */
-export async function setPostCache(gistId, filename, content, updatedAt) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  const key = gistId + ':' + filename;
-  const size = getByteSize(content);
-  const now = Date.now();
-  const data = {
-    key,
-    gistId,
-    filename,
-    content,
-    updatedAt, // À´×Ô index.json µÄ updated_at£¬ÓÃÓÚ°æ±¾±È¶Ô
-    size,
-    cachedAt: now,
-    lastUsed: now
-  };
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readwrite');
-    const store = tx.objectStore(POST_STORE);
-    const request = store.put(data);
-    request.onsuccess = () => {
-      // Ğ´Èëºó¼ì²éÊÇ·ñĞèÒªÌÔÌ­
-      evictIfNeeded();
-      resolve();
-    };
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** É¾³ıÕıÎÄ»º´æ */
-export async function deletePostCache(gistId, filename) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  const key = gistId + ':' + filename;
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readwrite');
-    const store = tx.objectStore(POST_STORE);
-    const request = store.delete(key);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** ÌÔÌ­²ßÂÔ£º³¬¹ıÊıÁ¿»ò´óĞ¡ÏŞÖÆÊ±£¬ÒÆ³ı×î¾ÃÎ´Ê¹ÓÃµÄÌõÄ¿ */
-async function evictIfNeeded() {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readwrite');
-    const store = tx.objectStore(POST_STORE);
-    const index = store.index('lastUsed');
-    const countRequest = store.count();
-    const sizeRequest = store.getAll();
-    countRequest.onsuccess = () => {
-      const count = countRequest.result;
-      sizeRequest.onsuccess = () => {
-        const all = sizeRequest.result;
-        const totalSize = all.reduce((sum, item) => sum + (item.size || 0), 0);
-        if (count > MAX_POSTS || totalSize > MAX_TOTAL_SIZE) {
-          // °´ lastUsed ÉıĞò£¨×î¾ÉÔÚÇ°£©£¬ÒÆ³ı¶àÓàÏî
-          const sorted = [...all].sort((a, b) => (a.lastUsed || 0) - (b.lastUsed || 0));
-          const toRemove = count > MAX_POSTS ? count - MAX_POSTS : sorted.length;
-          let removed = 0;
-          let removedSize = 0;
-          for (const item of sorted) {
-            if (count - removed <= MAX_POSTS && totalSize - removedSize <= MAX_TOTAL_SIZE) break;
-            store.delete(item.key);
-            removed++;
-            removedSize += item.size || 0;
-          }
-        }
-        resolve();
-      };
-      sizeRequest.onerror = () => reject(sizeRequest.error);
-    };
-    countRequest.onerror = () => reject(countRequest.error);
-  });
-}
-
-/** Ê¹Ö¸¶¨ Gist µÄËùÓĞÕıÎÄ»º´æÊ§Ğ§£¨ÓÃÓÚË÷Òı¹ıÆÚºóË¢ĞÂ£© */
-export async function invalidatePostCachesByGist(gistId) {
-  if (!(await isStorageAvailable())) return;
-  const db = await initDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(POST_STORE, 'readwrite');
-    const store = tx.objectStore(POST_STORE);
-    const index = store.index('gistId');
-    const request = index.getAllKeys(gistId);
-    request.onsuccess = () => {
-      const keys = request.result;
-      for (const key of keys) {
-        store.delete(key);
-      }
-      resolve();
-    };
-    request.onerror = () => reject(request.error);
-  });
-}
-
-/** ºóÌ¨Ë¢ĞÂË÷Òı£º±È¶Ô updated_at£¬°æ±¾±ä»¯ÔòÖØĞÂ»ñÈ¡ÕıÎÄ£¬ÎÄÕÂÒÑÉ¾³ıÔòÇå³ı¾É¸±±¾ */
-export async function refreshIndexIfNeeded(gistId, fetchIndexFn, fetchPostFn) {
-  const cached = await getIndexCache(gistId);
-  if (!cached || !cached.expired) return cached?.index || null;
-
+export async function setIndexCache(gistId, index, rawUrl = '') {
+  const db = await getOptionalDatabase();
+  if (!db) return;
   try {
-    const freshIndex = await fetchIndexFn();
-    await setIndexCache(gistId, freshIndex);
+    const tx = db.transaction(INDEX_STORE, 'readwrite');
+    tx.objectStore(INDEX_STORE).put({ gistId, index, rawUrl, cachedAt: Date.now() });
+    await transactionDone(tx);
+  } catch {
+    // ç¼“å­˜ä¸å¯ç”¨æ—¶ç»§ç»­åœ¨çº¿é˜…è¯»ã€‚
+  }
+}
 
-    // ±È¶Ô posts ÁĞ±í£¬´¦Àí°æ±¾±ä»¯ºÍÉ¾³ı
-    const oldPosts = new Map((cached.index?.posts || []).map(p => [p.filename, p]));
-    const newPosts = new Map((freshIndex.posts || []).map(p => [p.filename, p]));
+export async function invalidateIndexCache(gistId) {
+  const db = await getOptionalDatabase();
+  if (!db) return;
+  try {
+    const tx = db.transaction(INDEX_STORE, 'readwrite');
+    tx.objectStore(INDEX_STORE).delete(gistId);
+    await transactionDone(tx);
+  } catch {
+    // å¤±æ•ˆå¤±è´¥ä¸åº”æŠŠæˆåŠŸçš„è¿œç«¯å†™å…¥æŠ¥å‘Šæˆå¤±è´¥ã€‚
+  }
+}
 
-    // ¼ì²éÃ¿¸öĞÂ/¸üĞÂµÄÎÄÕÂ
-    for (const [filename, post] of newPosts) {
-      const oldPost = oldPosts.get(filename);
-      if (!oldPost || oldPost.updated_at !== post.updated_at) {
-        // °æ±¾±ä»¯»òĞÂÎÄÕÂ£¬ÖØĞÂ»ñÈ¡ÕıÎÄ
-        const content = await fetchPostFn(filename);
-        await setPostCache(gistId, filename, content, post.updated_at);
-      }
+export async function getPostCache(gistId, filename) {
+  const db = await getOptionalDatabase();
+  if (!db) return null;
+  try {
+    const tx = db.transaction(POST_STORE, 'readonly');
+    const data = await requestResult(tx.objectStore(POST_STORE).get(postKey(gistId, filename)));
+    return data ? { ...data, expired: Date.now() - data.cachedAt > POST_TTL } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setPostCache(gistId, filename, content, updatedAt) {
+  const db = await getOptionalDatabase();
+  if (!db) return;
+  try {
+    const now = Date.now();
+    const tx = db.transaction(POST_STORE, 'readwrite');
+    tx.objectStore(POST_STORE).put({
+      key: postKey(gistId, filename),
+      gistId,
+      filename,
+      content,
+      updatedAt: updatedAt || '',
+      size: getByteSize(content),
+      cachedAt: now,
+      lastUsed: now
+    });
+    await transactionDone(tx);
+    await evictIfNeeded(db);
+  } catch {
+    // æ·˜æ±°å¤±è´¥ä¸å½±å“æœ¬æ¬¡å·²ç»è¿”å›çš„ç½‘ç»œæ­£æ–‡ã€‚
+  }
+}
+
+export async function touchPostCache(gistId, filename) {
+  const db = await getOptionalDatabase();
+  if (!db) return;
+  try {
+    const tx = db.transaction(POST_STORE, 'readwrite');
+    const store = tx.objectStore(POST_STORE);
+    const data = await requestResult(store.get(postKey(gistId, filename)));
+    if (data) {
+      data.lastUsed = Date.now();
+      store.put(data);
     }
+    await transactionDone(tx);
+  } catch {
+    // LRU æ—¶é—´æ›´æ–°å¤±è´¥ä¸å½±å“æ­£æ–‡æ˜¾ç¤ºã€‚
+  }
+}
 
-    // ¼ì²é±»É¾³ıµÄÎÄÕÂ
-    for (const [filename] of oldPosts) {
-      if (!newPosts.has(filename)) {
-        await deletePostCache(gistId, filename);
-      }
+export async function deletePostCache(gistId, filename) {
+  const db = await getOptionalDatabase();
+  if (!db) return;
+  try {
+    const tx = db.transaction(POST_STORE, 'readwrite');
+    tx.objectStore(POST_STORE).delete(postKey(gistId, filename));
+    await transactionDone(tx);
+  } catch {
+    // åˆ é™¤ç¼“å­˜å¤±è´¥ä¸åº”æŠŠæˆåŠŸçš„è¿œç«¯åˆ é™¤æŠ¥å‘Šæˆå¤±è´¥ã€‚
+  }
+}
+
+/** æŒ‰ lastUsed æ·˜æ±°æœ€ä¹…æœªä½¿ç”¨çš„æ¡ç›®ï¼Œç›´åˆ°æ•°é‡å’Œå¤§å°éƒ½å›åˆ°é™é¢å†… */
+async function evictIfNeeded(db) {
+  const tx = db.transaction(POST_STORE, 'readwrite');
+  const store = tx.objectStore(POST_STORE);
+  const all = await requestResult(store.getAll());
+  const sorted = all.sort((a, b) => (a.lastUsed || 0) - (b.lastUsed || 0));
+  let count = sorted.length;
+  let totalSize = sorted.reduce((sum, item) => sum + (item.size || 0), 0);
+  for (const item of sorted) {
+    if (count <= MAX_POSTS && totalSize <= MAX_TOTAL_SIZE) break;
+    store.delete(item.key);
+    count--;
+    totalSize -= item.size || 0;
+  }
+  await transactionDone(tx);
+}
+
+/** ç´¢å¼•å˜åŒ–åæ¸…é™¤å·²åˆ é™¤æ–‡ç« çš„æ­£æ–‡ï¼Œå¹¶è®©ç‰ˆæœ¬å˜åŒ–çš„æ­£æ–‡åœ¨ä¸‹æ¬¡æ‰“å¼€æ—¶é‡æ–°è·å– */
+export async function reconcilePostCaches(gistId, oldIndex, newIndex) {
+  const oldPosts = new Map((oldIndex?.posts || []).map(post => [post.filename, post]));
+  const newPosts = new Map((newIndex?.posts || []).map(post => [post.filename, post]));
+  const db = await getOptionalDatabase();
+  if (!db) return;
+  try {
+    const tx = db.transaction(POST_STORE, 'readwrite');
+    const store = tx.objectStore(POST_STORE);
+    const keys = await requestResult(store.index('gistId').getAllKeys(gistId));
+    for (const key of keys) {
+      const filename = String(key).slice(gistId.length + 1);
+      const post = newPosts.get(filename);
+      if (!post || post.updated_at !== oldPosts.get(filename)?.updated_at) store.delete(key);
     }
+    await transactionDone(tx);
+  } catch {
+    // ç´¢å¼•ä¸æ­£æ–‡ç¼“å­˜ä¸ä¸€è‡´æ—¶ä»å¯å°†æ–°ç´¢å¼•å†™å…¥ç¼“å­˜ã€‚
+  }
+}
 
-    return freshIndex;
-  } catch (error) {
-    console.warn('ºóÌ¨Ë¢ĞÂË÷ÒıÊ§°Ü:', error);
-    // ÍøÂçÊ§°Üµ«ÓĞ¿ÉÓÃ¸±±¾Ê±£¬·µ»Ø¾ÉÊı¾İ
-    return cached.index || null;
+/** å¹¿æ’­æœ¬åœ°å†™å…¥ç»“æœï¼Œè®©åŒä¸€æµè§ˆå™¨çš„å…¶ä»–æ ‡ç­¾é¡µç«‹å³å¤±æ•ˆç´¢å¼•ç¼“å­˜ */
+export function notifyCacheChanged() {
+  try {
+    localStorage.setItem('cacheInvalidationAt', String(Date.now()));
+  } catch {
+    // localStorage ä¸å¯ç”¨æ—¶é€€åŒ–ä¸º BroadcastChannelã€‚
+  }
+  try {
+    const channel = new BroadcastChannel('gist-blog-cache');
+    channel.postMessage('invalidate');
+    channel.close();
+  } catch {
+    // ä¸æ”¯æŒ BroadcastChannel æ—¶ä¿æŒå½“å‰æ ‡ç­¾é¡µè¡Œä¸ºã€‚
+  }
+}
+
+export function watchCacheChanges(onChange) {
+  const local = event => {
+    if (event.key === 'cacheInvalidationAt') onChange();
+  };
+  window.addEventListener('storage', local);
+  try {
+    const channel = new BroadcastChannel('gist-blog-cache');
+    channel.onmessage = () => onChange();
+  } catch {
+    // ä¸æ”¯æŒ BroadcastChannel æ—¶åªç›‘å¬ storage äº‹ä»¶ã€‚
   }
 }

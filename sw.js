@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'static-v69';
+const STATIC_CACHE = 'static-v70';
 const DYNAMIC_CACHE = 'dynamic-v3';
 const DYNAMIC_MAX_ENTRIES = 200;
 
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   'res/css/index.css',
   'res/js/config.js',
   'res/js/gist.js',
+  'res/js/cache.js',
   'res/js/refresh-feedback.js',
   'res/js/index.js',
   'res/js/post.js',

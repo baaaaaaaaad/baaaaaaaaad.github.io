@@ -69,6 +69,13 @@ updated_at: ISO-8601 时间戳
 3. **删除**：通过 Gist API 将 Markdown 文件内容设为 `null`，并从 `index.json` 的 `posts` 数组中移除。
 4. **语言切换**：UI 文案通过 `res/js/i18n.js` 管理，文章正文不翻译；支持 `?lang=zh|en` 参数和 `localStorage.lang` 记住用户偏好。
 
+## 阅读缓存
+
+- `res/js/cache.js` 用 IndexedDB 的 `gist-blog-cache` 按 Gist ID 隔离缓存：索引 TTL 5 分钟、正文 TTL 24 小时；正文最多 20 篇且总计约 5 MB，按 `lastUsed` 淘汰。
+- 阅读命中要求索引有效、正文有效且缓存的 `updatedAt` 等于索引中的 `updated_at`；版本变化会重新读取正文。缓存的是 Markdown 原文，显示时仍使用 `marked` 和 `DOMPurify`。
+- 保存、删除和手动刷新调用 `fetchLatestIndex()`，绕过阅读缓存读取最新索引；写操作再通过 Gist API PATCH。写入成功后本页与其他标签页的索引缓存失效，目标正文缓存删除。
+- 网络失败时，阅读路径可以显示最近一次索引或正文并提示；无可用副本则显示原错误。存储不可用时不影响在线阅读；直接修改 Gist 文件但不更新 `index.json` 的 `updated_at` 不会被版本校验发现。
+
 ## Gist 数据结构示例
 
 ```json

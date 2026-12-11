@@ -83,7 +83,8 @@
     "notFoundTitle": "Article not found",
     "notFoundBody": "This article may have been deleted or not yet published.",
     "failTitle": "Load failed",
-    "failBody": "Failed to load the article. Please try again later."
+    "failBody": "Failed to load the article. Please try again later.",
+    "cacheNotice": "Network unavailable. Showing the most recently cached content."
   },
   "admin": {
     "page": "Article admin",

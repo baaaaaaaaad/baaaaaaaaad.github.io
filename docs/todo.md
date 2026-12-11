@@ -2,6 +2,10 @@
 
 已完成事项见 [done.md](done.md)。
 
+## 文章缓存第一阶段整改
+
+> 全部完成项已移到 [done.md](done.md)；受控验证及未覆盖项见 [verification.md](verification.md)。
+
 ## 详情页优化
 
 - [ ] 阅读进度条：顶部显示当前阅读进度，长文体验提升明显。

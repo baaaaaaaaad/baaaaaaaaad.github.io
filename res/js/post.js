@@ -108,6 +108,13 @@ function showError(title, message) {
   if (commentsEl) commentsEl.hidden = true;
 }
 
+function showCacheNotice() {
+  const notice = document.querySelector('#cache-notice');
+  if (!notice) return;
+  notice.textContent = t('post.cacheNotice');
+  notice.hidden = false;
+}
+
 /** 每篇文章由永久 ID 对应一个 Discussion；第三方组件异常不影响正文。 */
 function initGiscus(id) {
   const section = document.querySelector('#comments');
@@ -168,9 +175,9 @@ async function main() {
     return;
   }
 
-  const gist = await Gist.getGist();
-  const idx = await Gist.getIndex(gist);
-  const allPosts = idx.posts || [];
+  const { index, stale } = await Gist.getIndexSnapshot();
+  if (stale) showCacheNotice();
+  const allPosts = index.posts || [];
   const post = id ? allPosts.find(p => p.id === id) : allPosts.find(p => !p.id && p.slug === slug);
   if (!post) {
     showError(t('post.notFoundTitle'), t('post.notFoundBody'));
@@ -207,7 +214,9 @@ async function main() {
   const descEl = document.querySelector('meta[name="description"]');
   if (descEl) descEl.setAttribute('content', post.summary || t('meta.siteDescription'));
 
-  const md = await Gist.getPostFile(post.filename, gist);
+  const result = await Gist.getArticleContent(post);
+  const md = result.content;
+  if (result.stale) showCacheNotice();
   const body = normalizeLeadingTitle(stripFrontMatter(md), title);
   contentEl.innerHTML = DOMPurify.sanitize(marked.parse(body));
   contentEl.removeAttribute('aria-busy');
