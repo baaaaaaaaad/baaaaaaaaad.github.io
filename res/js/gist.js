@@ -408,14 +408,12 @@ export const Util = {
     return `post.html?${params}`;
   },
 
-  /** 以 UTC 日期 + 永久 ID 生成新文件名（旧文章保留原文件名） */
+  /** 用永久 ID 直接作为文件名（2026-12-12 起新文章不再加日期前缀；
+   *  定位、排序均以 id 字段为准，日期前缀只是冗余信息，且 UTC 日期与
+   *  本地时间戳偶尔会差一天。旧文章保留原文件名，不受影响。
+   *  dateISO 参数已废弃，保留是为了兼容 admin.js 的既有调用签名） */
   buildFilename(dateISO, id) {
-    const d = new Date(dateISO);
-    const pad = n => n.toString().padStart(2, '0');
-    const yyyy = d.getUTCFullYear();
-    const mm = pad(d.getUTCMonth() + 1);
-    const dd = pad(d.getUTCDate());
-    return `${yyyy}-${mm}-${dd}--${id}.md`;
+    return `${id}.md`;
   },
 
   /**

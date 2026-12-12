@@ -4,6 +4,14 @@
 
 ## 2026-12-12
 
+### 新文章文件名改为纯 ID
+
+- [x] **`Util.buildFilename` 改为纯 ID 命名**：新文章文件名从 `YYYY-MM-DD--id.md` 改为 `id.md`；`dateISO` 参数废弃但保留兼容 `admin.js` 既有调用签名。日期前缀是冗余信息（UTC 日期与本地时间戳偶尔差一天），定位与排序均以 `index.json` 的 `id`/`created_at` 为准。
+- [x] **旧文件不迁移**：历史文件（`YYYY-MM-DD--id.md`、`YYYY-MM-DD--slug.md`）保留原名，按 `filename` 字段正常定位。
+- [x] **SW 版本同步**：`static-v77` → `static-v78`。
+- [x] **文档同步**：`AGENTS.md`、`docs/data.md`、`docs/overview.md`、`docs/known-pitfalls.md` 更新命名约定。
+- 验证：`node --check` 通过（gist.js/admin.js）；命名冲突防护逻辑未变（`admin.js` 仍校验 ID 与文件名占用）。
+
 ### 管理页左下角版本信息
 
 - [x] **管理页左下角显示运行版本**：`#admin-page` 底部新增 `.admin-footer`，展示当前控制页面的 Service Worker 缓存版本（如「版本：static-v77」），小字号低对比度，不参与表单布局；中英文文案在 `res/lang/zh.json`、`res/lang/en.json` 成对新增 `admin.swVersion`、`admin.swUncontrolled`、`admin.swUnknown`、`admin.swChecking`。
