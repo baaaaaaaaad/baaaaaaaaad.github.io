@@ -8,7 +8,7 @@
 
 - [x] **一次性脚本迁移**：Gist 中 11 篇旧格式文章（`YYYY-MM-DD--slug.md`）重命名为 `<id>.md`（旧 slug 作为新 id），`index.json` 同步补 `id` 字段、更新 `filename`；`2026-12-06--mxc14vbo-etuusc.md` 规范为 `mxc14vbo-etuusc.md`；孤儿文件 `2025-11-17--.md` 删除。脚本用完即删，未入库。
 - [x] **核验**：匿名 API 实查——12 个文章文件全部为纯 ID 命名，索引与文件一一对应，无孤儿、无缺失。
-- 验证：迁移过程中发现 Gist API 怪癖——同一 PATCH 中「删除刚被本次会话触碰过的文件」会返回 422 `missing_field: files`，需先重建再删除绕过；`aaaa.md` 与 `mxc14vbo-etuusc.md` 曾被测试/脚本误覆盖，均从 Gist 历史版本恢复原文。
+- 验证：迁移过程中发现 Gist API 怪癖——同一 PATCH 中「删除刚被本次会话触碰过的文件」会返回 422 `missing_field: files`，需先重建再删除绕过；`aaaa.md` 与 `mxc14vbo-etuusc.md` 曾被测试/脚本误覆盖，均从 Gist 历史版本恢复原文。脚本首轮用 ASCII 编码发请求导致 `index.json` 的 `site.description` 中文损坏为 `?`，已从历史版本取回原文「博客由 Gist 驱动」并以 UTF-8 修复；全文扫描确认无其他 `?` 残留。
 
 ### 新文章文件名改为纯 ID
 
