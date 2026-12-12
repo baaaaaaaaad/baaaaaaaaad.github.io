@@ -113,6 +113,7 @@
 
 ## 已决策（不实施）
 
+- [x] **文章存储拆分/迁移**（2026-12-12）：决定短期内维持单 Gist，不拆分多个 Gist、不迁移普通仓库。现状核验与规模边界见 [data.md](data.md)「线上存储现状」，讨论过程见 [discuss.md](discuss.md)。
 - [x] **使用 GitHub OAuth 替代 PAT 粘贴**：当前纯静态架构不可行；GitHub Device Flow 已移除，Authorization Code 流程需要不能暴露的 client_secret。
 - [x] **P13 时钟每秒动画开销**：已决定跳过，暂不处理。
 - [x] **P14 SEO/分享元数据**：已决定跳过。
