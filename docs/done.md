@@ -4,6 +4,12 @@
 
 ## 2026-12-12
 
+### 旧文章文件重命名迁移（纯 ID）
+
+- [x] **一次性脚本迁移**：Gist 中 11 篇旧格式文章（`YYYY-MM-DD--slug.md`）重命名为 `<id>.md`（旧 slug 作为新 id），`index.json` 同步补 `id` 字段、更新 `filename`；`2026-12-06--mxc14vbo-etuusc.md` 规范为 `mxc14vbo-etuusc.md`；孤儿文件 `2025-11-17--.md` 删除。脚本用完即删，未入库。
+- [x] **核验**：匿名 API 实查——12 个文章文件全部为纯 ID 命名，索引与文件一一对应，无孤儿、无缺失。
+- 验证：迁移过程中发现 Gist API 怪癖——同一 PATCH 中「删除刚被本次会话触碰过的文件」会返回 422 `missing_field: files`，需先重建再删除绕过；`aaaa.md` 与 `mxc14vbo-etuusc.md` 曾被测试/脚本误覆盖，均从 Gist 历史版本恢复原文。
+
 ### 新文章文件名改为纯 ID
 
 - [x] **`Util.buildFilename` 改为纯 ID 命名**：新文章文件名从 `YYYY-MM-DD--id.md` 改为 `id.md`；`dateISO` 参数废弃但保留兼容 `admin.js` 既有调用签名。日期前缀是冗余信息（UTC 日期与本地时间戳偶尔差一天），定位与排序均以 `index.json` 的 `id`/`created_at` 为准。

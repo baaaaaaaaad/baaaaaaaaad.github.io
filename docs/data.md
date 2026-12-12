@@ -47,8 +47,7 @@
 已通过 `GET /gists/:id` 对线上 Gist 实际核验：
 
 - 全部文章存储在**同一个 Gist**（`res/js/config.js` 的 `CONFIG.GIST_ID`）中，每篇文章对应一个独立 `.md` 文件，外加一个 `index.json` 汇总索引；当时共 14 个文件（13 篇 `.md` + `index.json`）。
-- 文件命名两代并存：`YYYY-MM-DD--id.md`（如 `2026-12-06--mxc14vbo-etuusc.md`，同一毫秒冲突时带追加后缀）与旧格式 `YYYY-MM-DD--slug.md`（如 `2025-08-17--test1.md`）；2026-12-12 起新文章改为纯 `id.md`，线上旧文件不迁移。
-- 历史遗留：孤儿文件 `2025-11-17--.md`（slug 为空、不在 `index.json` 中）曾计划清理，截至 2026-12-12 仍在线上；删除走 Gist PATCH 将该文件置 `null` 即可，无需改动 `index.json`。
+- 文件命名已全部统一为纯 `id.md`（2026-12-12 完成迁移）：旧格式 `YYYY-MM-DD--slug.md` 与带日期前缀的 `YYYY-MM-DD--id.md` 均已重命名为 `<id>.md`，`index.json` 条目同步补 `id` 字段；孤儿文件 `2025-11-17--.md` 已删除。迁移由一次性脚本完成，Gist 历史版本保留全部旧 revision 可回溯。
 - 读写均只操作这一个 Gist：读匿名走 `raw_url`；写用单次 `PATCH /gists/:id` 同时提交文章文件与新版 `index.json`；删除把该文件内容设为 `null` 并同步更新索引。
 - 规模边界：当前十几篇的体量远低于 Gist 限制，匿名读取也有会话缓存 + IndexedDB 缓存兜底；若未来文章数量大幅增长，需要关注匿名 GitHub API 限流与单文件体积限制，届时再评估拆分多个 Gist 或迁移到普通仓库。
 
