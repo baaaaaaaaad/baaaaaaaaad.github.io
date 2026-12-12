@@ -45,6 +45,23 @@ let toastTimer = null;
 let saving = false;
 let syncPatState = () => {};
 let editingHintKey = null;
+/** 管理页左下角版本信息：轮询 sw-register.js 记录在 window.__swVersion 的缓存版本 */
+let swVersionTimer = null;
+let lastSwStatus = null;
+
+function renderSwStatus() {
+  const el = $('#admin-sw-version');
+  if (!el) return;
+  const status = window.__swVersion || '';
+  // 状态未变化时不重写文本，避免频繁 DOM 写入
+  if (status === lastSwStatus) return;
+  lastSwStatus = status;
+  // sw-register.js 的状态文案是中文常量；版本号形如 static-vN 直接插入模板；
+  // 未知状态（如"注册失败"）原样显示，便于管理页直接发现 SW 异常。
+  const key = status.startsWith('static-') ? 'admin.swVersion'
+    : { '未控制': 'admin.swUncontrolled', '版本未知': 'admin.swUnknown', '查询中': 'admin.swChecking' }[status];
+  el.textContent = key ? t(key, { version: status }) : status;
+}
 
 /** 简单的消息提示 */
 function toast(msg, type = 'info') {
@@ -338,6 +355,7 @@ let initialized = false;
 
 document.addEventListener('language-change', () => {
   syncPatState();
+  renderSwStatus();
   if (saving) setSavingUi(true);
   if (editingFilename && editingHintKey) {
     const hintEl = $('#slug-hint');
@@ -353,6 +371,16 @@ export async function initAdmin() {
   syncAllFieldStates();
   bindFieldStates();
   bindToolbar();
+  renderSwStatus();
+  // SW 版本在页面 load 后才由 sw-register.js 异步写入，轮询等待状态出现；
+  // 拿到版本号（static-*）后停止轮询，未控制等中间态继续等待接管。
+  swVersionTimer = setInterval(() => {
+    renderSwStatus();
+    if ((window.__swVersion || '').startsWith('static-')) {
+      clearInterval(swVersionTimer);
+      swVersionTimer = null;
+    }
+  }, 1000);
 }
 
 /** 首页文章列表点击“编辑”时调用：回填表单并进入编辑模式 */

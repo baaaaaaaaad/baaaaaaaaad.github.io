@@ -2020,3 +2020,15 @@ body.posts-page #article-page {
         flex-direction: row;
     }
 }
+
+/* 管理页左下角版本信息：显示 Service Worker 缓存版本，不参与表单布局 */
+#admin-page .admin-footer {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 4px 20px max(10px, env(safe-area-inset-bottom));
+    font-size: 0.75rem;
+    color: var(--secondary-text);
+    opacity: 0.65;
+    text-align: left;
+}

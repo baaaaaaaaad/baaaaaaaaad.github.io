@@ -98,7 +98,11 @@
     "patCleared": "已清除本地 PAT",
     "confirmClearForm": "清空当前表单，未保存的内容将丢失。确认继续？",
     "hintNew": "文件名固定为 \"{filename}\"；文章 ID 不变，修改 slug 不会使旧链接失效。",
-    "hintOld": "旧文章暂按 slug 定位；文件名固定为 \"{filename}\"，修改 slug 会使旧链接失效。"
+    "hintOld": "旧文章暂按 slug 定位；文件名固定为 \"{filename}\"，修改 slug 会使旧链接失效。",
+    "swVersion": "版本：{version}",
+    "swUncontrolled": "版本：未控制",
+    "swUnknown": "版本：未知",
+    "swChecking": "版本：查询中"
   },
   "time": {
     "dayProgress": "{elapsed} / {total} = {percent}%"

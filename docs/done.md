@@ -4,6 +4,13 @@
 
 ## 2026-12-12
 
+### 管理页左下角版本信息
+
+- [x] **管理页左下角显示运行版本**：`#admin-page` 底部新增 `.admin-footer`，展示当前控制页面的 Service Worker 缓存版本（如「版本：static-v77」），小字号低对比度，不参与表单布局；中英文文案在 `res/lang/zh.json`、`res/lang/en.json` 成对新增 `admin.swVersion`、`admin.swUncontrolled`、`admin.swUnknown`、`admin.swChecking`。
+- [x] **版本状态桥接**：`sw-register.js` 的 `showStatus()` 把最近状态写入 `window.__swVersion`（线上无徽标节点也记录）；`admin.js` 以 1 秒轮询读取并翻译展示，拿到 `static-*` 版本号后停止轮询。`controllerchange` 监听不再仅限本地环境，线上被新 SW 接管后状态自动刷新。
+- [x] **同步 SW 版本**：`static-v76` → `static-v77`，触发旧静态缓存淘汰。
+- 验证：Playwright（Edge channel）实测——正常路径中文显示「版本：static-v77」、英文显示「Version: static-v77」；模拟未控制状态显示「版本：未控制」；SW 注册失败时原样显示内部状态便于排查；左下角样式（12px、左对齐、半透明次要色）经计算样式确认。`node --check` 与语言包 JSON 解析通过。
+
 ### 移除无障碍适配
 
 - [x] **移除全部纯无障碍标注**：删除两个 HTML 与全部 JS 中的 `aria-*`（label/pressed/hidden/live/busy/value*）、`role` 属性；删除 `admin.js` Toast 的 `aria-live` 读屏播报与 `sw-register.js` 徽标 `role="status"`；删除 `index.css` 的 `[aria-disabled]` 选择器残留。

@@ -98,7 +98,11 @@
     "patCleared": "Local PAT cleared",
     "confirmClearForm": "Clear the current form? Unsaved content will be lost.",
     "hintNew": "Filename is fixed as \"{filename}\". The article ID stays the same, so changing the slug does not break the link.",
-    "hintOld": "Legacy articles are located by slug. Filename is fixed as \"{filename}\", so changing the slug will break the old link."
+    "hintOld": "Legacy articles are located by slug. Filename is fixed as \"{filename}\", so changing the slug will break the old link.",
+    "swVersion": "Version: {version}",
+    "swUncontrolled": "Version: uncontrolled",
+    "swUnknown": "Version: unknown",
+    "swChecking": "Version: checking"
   },
   "time": {
     "dayProgress": "{elapsed} / {total} = {percent}%"

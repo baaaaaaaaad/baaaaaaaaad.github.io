@@ -6,6 +6,8 @@
   let queryId = 0;
 
   function showStatus(status) {
+    // 同步记录最近一次状态：线上没有徽标节点，admin.js 仍可从 window.__swVersion 取到当前值。
+    window.__swVersion = status;
     if (!badge) return;
     badge.textContent = `SW ${status}${updating ? ' · 更新中' : ''}`;
   }
@@ -54,17 +56,18 @@
       badge.className = 'sw-version-badge';
       badge.title = '当前控制页面的 Service Worker 版本；不代表已加载的 CSS 版本，更新接管后请手动刷新核对';
       document.body.append(badge);
+    } else {
+      // 线上不显示调试徽标，但仍把版本状态广播给管理面板。
+      // 首次访问尚无控制器时先显示"查询中"，controllerchange 后自动刷新结果。
+      showStatus(navigator.serviceWorker?.controller ? '查询中' : '未控制');
     }
     if (!('serviceWorker' in navigator)) {
       showStatus('不支持');
       return;
     }
-    if (isLocal) {
-      navigator.serviceWorker.addEventListener('controllerchange', queryVersion);
-      queryVersion();
-    }
+    navigator.serviceWorker.addEventListener('controllerchange', queryVersion);
+    queryVersion();
     navigator.serviceWorker.register('./sw.js').then((registration) => {
-      if (!isLocal) return;
       registration.addEventListener('updatefound', () => watchUpdate(registration));
       watchUpdate(registration);
     }).catch(() => {
